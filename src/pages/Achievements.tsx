@@ -1,5 +1,5 @@
 import { useAuth } from '@/hooks/useAuth'
-import { trpc } from '@/providers/trpc'
+import { trpc } from '@/lib/trpc'
 import Header from '@/components/Header'
 import BottomNav from '@/components/BottomNav'
 import { Button } from '@/components/ui/button'

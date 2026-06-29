@@ -10,6 +10,14 @@ export async function findTasksByUser(userId: number) {
     .orderBy(asc(scheduleTasks.sortOrder));
 }
 
+export async function findAllTasksByUser(userId: number) {
+  return getDb()
+    .select()
+    .from(scheduleTasks)
+    .where(eq(scheduleTasks.userId, userId))
+    .orderBy(asc(scheduleTasks.sortOrder));
+}
+
 export async function createTask(data: {
   userId: number;
   title: string;
@@ -45,4 +53,18 @@ export async function deleteTask(taskId: number, userId: number) {
     .update(scheduleTasks)
     .set({ isActive: false })
     .where(and(eq(scheduleTasks.id, taskId), eq(scheduleTasks.userId, userId)));
+}
+
+export async function restoreTask(taskId: number, userId: number) {
+  await getDb()
+    .update(scheduleTasks)
+    .set({ isActive: true })
+    .where(and(eq(scheduleTasks.id, taskId), eq(scheduleTasks.userId, userId)));
+}
+
+export async function deactivateAllTasks(userId: number) {
+  await getDb()
+    .update(scheduleTasks)
+    .set({ isActive: false })
+    .where(eq(scheduleTasks.userId, userId));
 }

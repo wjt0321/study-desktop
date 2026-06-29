@@ -1,16 +1,45 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, Suspense, lazy } from 'react'
 import { format } from 'date-fns'
-import { Sparkles, BookOpen, Calculator, Headphones, Heart } from 'lucide-react'
+import { Sparkles, BookOpen, Calculator, Headphones, Heart, Loader2 } from 'lucide-react'
 import { useAuth } from '@/hooks/useAuth'
-import { trpc } from '@/providers/trpc'
+import { trpc } from '@/lib/trpc'
 import Header from '@/components/Header'
 import BottomNav from '@/components/BottomNav'
 import TaskTimeline from '@/components/TaskTimeline'
 import CheckInModal from '@/components/CheckInModal'
 import { Button } from '@/components/ui/button'
 import { buildDefaultTasks, studyPlan } from '@/lib/studyPlan'
-import StudyTaskPanel from '@/components/StudyTaskPanel'
-import { studyPlanSummer4to5 } from '@/lib/studyPlanSummer4to5'
+
+const StudyTaskPanel = lazy(() => import('@/components/StudyTaskPanel'))
+
+function StudyTaskPanelSkeleton() {
+  return (
+    <div className="bg-white rounded-3xl p-5 pb-8 neo-border mb-6 lg:mb-0">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="w-5 h-5 rounded bg-[#FFE066]" />
+        <div className="h-6 w-32 rounded bg-[#FFE066]" />
+      </div>
+      <div className="flex items-center justify-between mb-4">
+        <div className="h-6 w-48 rounded bg-[#FFF8D6]" />
+        <div className="h-4 w-16 rounded bg-gray-100" />
+      </div>
+      <div className="flex flex-wrap gap-2 mb-4">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="h-10 w-16 rounded-full bg-[#FFF8D6]" />
+        ))}
+      </div>
+      <div className="grid grid-cols-5 gap-2 mb-4">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <div key={i} className="h-10 rounded-xl bg-[#FFF8D6]" />
+        ))}
+      </div>
+      <div className="flex items-center justify-center gap-2 py-8 rounded-2xl border-[2px] border-dashed border-[#CBD5E0] bg-[#F8F9FA] text-sm font-bold text-[#7F8C8D]">
+        <Loader2 className="w-4 h-4 animate-spin" />
+        正在加载学习任务...
+      </div>
+    </div>
+  )
+}
 
 export default function Home() {
   const { user } = useAuth()
@@ -254,12 +283,13 @@ export default function Home() {
 
           {/* 中栏：今日学习任务 */}
           <div className="order-1 lg:order-2">
-            <StudyTaskPanel
-              tasks={studyPlanSummer4to5}
-              scheduleTasks={tasks ?? []}
-              completedTaskIds={completedTaskIds}
-              onCheckIn={handleStudyTaskCheckIn}
-            />
+            <Suspense fallback={<StudyTaskPanelSkeleton />}>
+              <StudyTaskPanel
+                scheduleTasks={tasks ?? []}
+                completedTaskIds={completedTaskIds}
+                onCheckIn={handleStudyTaskCheckIn}
+              />
+            </Suspense>
           </div>
 
           {/* 右栏：今日作息表 */}

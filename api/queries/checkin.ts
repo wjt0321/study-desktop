@@ -31,11 +31,52 @@ export async function findTodayCheckIns(userId: number, date: string) {
       taskTitle: scheduleTasks.title,
       taskIcon: scheduleTasks.icon,
       taskColor: scheduleTasks.color,
+      taskSubject: scheduleTasks.subject,
     })
     .from(checkIns)
     .innerJoin(scheduleTasks, eq(checkIns.taskId, scheduleTasks.id))
     .where(and(eq(checkIns.userId, userId), sql`${checkIns.checkInDate} = ${date}`));
   return results;
+}
+
+export async function findCheckInHistory(
+  userId: number,
+  options: { subject?: string; startDate?: string; endDate?: string; limit?: number } = {},
+) {
+  const conditions: SQL[] = [eq(checkIns.userId, userId)];
+  if (options.subject) {
+    conditions.push(eq(scheduleTasks.subject, options.subject));
+  }
+  if (options.startDate) {
+    conditions.push(sql`${checkIns.checkInDate} >= ${options.startDate}`);
+  }
+  if (options.endDate) {
+    conditions.push(sql`${checkIns.checkInDate} <= ${options.endDate}`);
+  }
+
+  const query = getDb()
+    .select({
+      id: checkIns.id,
+      userId: checkIns.userId,
+      taskId: checkIns.taskId,
+      checkInDate: checkIns.checkInDate,
+      points: checkIns.points,
+      note: checkIns.note,
+      createdAt: checkIns.createdAt,
+      taskTitle: scheduleTasks.title,
+      taskIcon: scheduleTasks.icon,
+      taskColor: scheduleTasks.color,
+      taskSubject: scheduleTasks.subject,
+    })
+    .from(checkIns)
+    .innerJoin(scheduleTasks, eq(checkIns.taskId, scheduleTasks.id))
+    .where(and(...conditions))
+    .orderBy(sql`${checkIns.checkInDate} DESC, ${checkIns.createdAt} DESC`);
+
+  if (options.limit) {
+    return query.limit(options.limit);
+  }
+  return query;
 }
 
 export async function createCheckIn(data: {
@@ -151,4 +192,154 @@ export async function getSubjectCheckInCountByCode(userId: number, code: string)
     .where(and(...conditions));
 
   return result[0]?.count ?? 0;
+}
+
+function formatDateKey(date: Date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function eachDateInRange(startDate: string, endDate: string) {
+  const dates: string[] = [];
+  const start = new Date(`${startDate}T00:00:00`);
+  const end = new Date(`${endDate}T00:00:00`);
+  const cursor = new Date(start);
+  while (cursor.getTime() <= end.getTime()) {
+    dates.push(formatDateKey(cursor));
+    cursor.setDate(cursor.getDate() + 1);
+  }
+  return dates;
+}
+
+export async function getReviewSummary(
+  userId: number,
+  options: { startDate: string; endDate: string; subject?: string },
+) {
+  const dateConditions: SQL[] = [
+    eq(checkIns.userId, userId),
+    sql`${checkIns.checkInDate} >= ${options.startDate}`,
+    sql`${checkIns.checkInDate} <= ${options.endDate}`,
+  ];
+  if (options.subject) {
+    dateConditions.push(eq(scheduleTasks.subject, options.subject));
+  }
+
+  // Total check-ins and points in range
+  const totalCheckInsResult = await getDb()
+    .select({ count: count() })
+    .from(checkIns)
+    .innerJoin(scheduleTasks, eq(checkIns.taskId, scheduleTasks.id))
+    .where(and(...dateConditions));
+
+  const totalPointsResult = await getDb()
+    .select({ total: sql<number>`COALESCE(SUM(${checkIns.points}), 0)` })
+    .from(checkIns)
+    .innerJoin(scheduleTasks, eq(checkIns.taskId, scheduleTasks.id))
+    .where(and(...dateConditions));
+
+  // Daily trend
+  const dailyResult = await getDb()
+    .select({
+      date: checkIns.checkInDate,
+      count: sql<number>`COUNT(*)`,
+      points: sql<number>`COALESCE(SUM(${checkIns.points}), 0)`,
+    })
+    .from(checkIns)
+    .innerJoin(scheduleTasks, eq(checkIns.taskId, scheduleTasks.id))
+    .where(and(...dateConditions))
+    .groupBy(checkIns.checkInDate)
+    .orderBy(checkIns.checkInDate);
+
+  const allDates = eachDateInRange(options.startDate, options.endDate);
+  const dailyMap = new Map(dailyResult.map((d) => [d.date, { count: d.count, points: d.points }]));
+  const dailyTrend = allDates.map((date) => ({
+    date,
+    count: dailyMap.get(date)?.count ?? 0,
+    points: dailyMap.get(date)?.points ?? 0,
+  }));
+
+  // Subject distribution
+  const subjectConditions: SQL[] = [
+    eq(checkIns.userId, userId),
+    sql`${checkIns.checkInDate} >= ${options.startDate}`,
+    sql`${checkIns.checkInDate} <= ${options.endDate}`,
+  ];
+  const subjectResult = await getDb()
+    .select({
+      subject: scheduleTasks.subject,
+      count: sql<number>`COUNT(*)`,
+      points: sql<number>`COALESCE(SUM(${checkIns.points}), 0)`,
+    })
+    .from(checkIns)
+    .innerJoin(scheduleTasks, eq(checkIns.taskId, scheduleTasks.id))
+    .where(and(...subjectConditions))
+    .groupBy(scheduleTasks.subject)
+    .orderBy(sql`COUNT(*) DESC`);
+
+  const subjectDistribution = subjectResult.map((s) => ({
+    subject: s.subject ?? 'other',
+    count: s.count,
+    points: s.points,
+  }));
+
+  // Task rankings: include all active tasks and merge with check-in counts
+  const allTasks = await getDb()
+    .select({
+      id: scheduleTasks.id,
+      title: scheduleTasks.title,
+      subject: scheduleTasks.subject,
+      color: scheduleTasks.color,
+    })
+    .from(scheduleTasks)
+    .where(and(eq(scheduleTasks.userId, userId), eq(scheduleTasks.isActive, true)));
+
+  const taskCountConditions: SQL[] = [
+    eq(checkIns.userId, userId),
+    sql`${checkIns.checkInDate} >= ${options.startDate}`,
+    sql`${checkIns.checkInDate} <= ${options.endDate}`,
+  ];
+  if (options.subject) {
+    taskCountConditions.push(eq(scheduleTasks.subject, options.subject));
+  }
+
+  const taskCountsResult = await getDb()
+    .select({
+      taskId: checkIns.taskId,
+      count: sql<number>`COUNT(*)`,
+      points: sql<number>`COALESCE(SUM(${checkIns.points}), 0)`,
+    })
+    .from(checkIns)
+    .innerJoin(scheduleTasks, eq(checkIns.taskId, scheduleTasks.id))
+    .where(and(...taskCountConditions))
+    .groupBy(checkIns.taskId);
+
+  const taskCountMap = new Map(taskCountsResult.map((t) => [t.taskId, { count: t.count, points: t.points }]));
+
+  const taskRankings = allTasks
+    .filter((task) => !options.subject || task.subject === options.subject)
+    .map((task) => ({
+      taskId: task.id,
+      title: task.title,
+      subject: task.subject ?? 'other',
+      color: task.color,
+      count: taskCountMap.get(task.id)?.count ?? 0,
+      points: taskCountMap.get(task.id)?.points ?? 0,
+    }))
+    .sort((a, b) => b.count - a.count || b.points - a.points);
+
+  const lowFrequencyTasks = taskRankings
+    .filter((t) => t.count === 0)
+    .slice(0, 5)
+    .map((t) => ({ taskId: t.taskId, title: t.title, subject: t.subject, color: t.color }));
+
+  return {
+    totalCheckIns: totalCheckInsResult[0]?.count ?? 0,
+    totalPoints: totalPointsResult[0]?.total ?? 0,
+    dailyTrend,
+    subjectDistribution,
+    taskRankings,
+    lowFrequencyTasks,
+  };
 }

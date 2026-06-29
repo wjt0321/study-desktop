@@ -1,9 +1,9 @@
 import { useAuth } from '@/hooks/useAuth'
-import { trpc } from '@/providers/trpc'
+import { trpc } from '@/lib/trpc'
 import Header from '@/components/Header'
 import BottomNav from '@/components/BottomNav'
 import { Button } from '@/components/ui/button'
-import { LogIn, LogOut, User, Calendar, Trophy, Flame, Star } from 'lucide-react'
+import { LogIn, LogOut, User, Calendar, Trophy, Flame, Star, Settings, History } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { motion } from 'framer-motion'
 
@@ -214,11 +214,43 @@ export default function Profile() {
           </motion.div>
         )}
 
-        {/* Logout */}
+        {/* History */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.35 }}
+          className="mb-4"
+        >
+          <Button
+            onClick={() => navigate('/history')}
+            className="w-full py-4 rounded-2xl bg-[#4ECDC4] hover:bg-[#3dbdb5] text-white font-bold neo-border neo-border-active border-[#2C3E50] transition-colors"
+          >
+            <History className="w-5 h-5 mr-2" />
+            打卡复盘
+          </Button>
+        </motion.div>
+
+        {/* Parent config */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.4 }}
+          className="mb-4"
+        >
+          <Button
+            onClick={() => navigate('/parent-config')}
+            className="w-full py-4 rounded-2xl bg-[#45B7D1] hover:bg-[#3aa8c2] text-white font-bold neo-border neo-border-active border-[#2C3E50] transition-colors"
+          >
+            <Settings className="w-5 h-5 mr-2" />
+            家长配置
+          </Button>
+        </motion.div>
+
+        {/* Logout */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
         >
           <Button
             onClick={handleLogout}

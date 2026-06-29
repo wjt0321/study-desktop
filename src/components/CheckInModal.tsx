@@ -46,15 +46,15 @@ export default function CheckInModal({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-[100] flex items-end justify-center bg-black/40"
+        className="fixed inset-0 z-[100] flex items-end justify-center bg-black/40 lg:items-center lg:px-4"
         onClick={onCancel}
       >
         <motion.div
-          initial={{ y: '100%' }}
-          animate={{ y: 0 }}
-          exit={{ y: '100%' }}
+          initial={{ y: '100%', opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          exit={{ y: '100%', opacity: 0 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="w-full max-w-lg bg-white rounded-t-3xl border-t-[3px] border-[#2C3E50] p-6"
+          className="relative w-full max-w-lg bg-white rounded-t-3xl border-t-[3px] border-[#2C3E50] p-6 lg:rounded-3xl lg:border-[3px] lg:max-h-[85vh] lg:overflow-y-auto"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Success animation overlay */}

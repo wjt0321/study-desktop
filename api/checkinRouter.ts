@@ -2,10 +2,12 @@ import { z } from "zod";
 import { createRouter, authedQuery } from "./middleware";
 import {
   findTodayCheckIns,
+  findCheckInHistory,
   createCheckIn,
   getCheckInStats,
   getConsecutiveDays,
   getSubjectCheckInCount,
+  getReviewSummary,
 } from "./queries/checkin";
 import { addPoints } from "./queries/points";
 
@@ -16,6 +18,21 @@ export const checkinRouter = createRouter({
     }))
     .query(({ ctx, input }) =>
       findTodayCheckIns(ctx.user.id, input.date),
+    ),
+  history: authedQuery
+    .input(z.object({
+      subject: z.string().optional(),
+      startDate: z.string().optional(),
+      endDate: z.string().optional(),
+      limit: z.number().optional(),
+    }).optional())
+    .query(({ ctx, input }) =>
+      findCheckInHistory(ctx.user.id, {
+        subject: input?.subject,
+        startDate: input?.startDate,
+        endDate: input?.endDate,
+        limit: input?.limit,
+      }),
     ),
   create: authedQuery
     .input(z.object({
@@ -56,5 +73,14 @@ export const checkinRouter = createRouter({
     .input(z.object({ subject: z.string() }))
     .query(({ ctx, input }) =>
       getSubjectCheckInCount(ctx.user.id, input.subject),
+    ),
+  reviewSummary: authedQuery
+    .input(z.object({
+      startDate: z.string(), // "YYYY-MM-DD"
+      endDate: z.string(), // "YYYY-MM-DD"
+      subject: z.string().optional(),
+    }))
+    .query(({ ctx, input }) =>
+      getReviewSummary(ctx.user.id, input),
     ),
 });

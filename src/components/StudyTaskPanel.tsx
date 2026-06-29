@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   AlertCircle,
   BookOpen,
@@ -6,7 +6,6 @@ import {
   Check,
   ChevronDown,
   Clock,
-  FileText,
   Headphones,
   Heart,
   Lightbulb,
@@ -14,10 +13,10 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
-import type { StudyTask } from '@/lib/studyPlanSummer4to5'
 import type { ScheduleTask } from '@db/schema'
-import { studyMaterialsSummer4to5 } from '@/lib/studyMaterialsSummer4to5'
-import type { MaterialSection } from '@/lib/studyMaterialsSummer4to5'
+import { studyPlanSummer4to5 } from '@/lib/studyPlanSummer4to5'
+import type { StudyTask } from '@/lib/studyPlanSummer4to5'
+import LazyMaterialView from './LazyMaterialView'
 
 type SubjectConfig = {
   key: 'chinese' | 'math' | 'english' | 'habit'
@@ -40,6 +39,10 @@ const TOTAL_DAYS = TOTAL_WEEKS * DAYS_PER_WEEK
 export const STUDY_PLAN_START_DATE = '2026-07-01'
 export const STUDY_PLAN_STORAGE_KEY = 'study-plan-selected-week-day'
 
+function getGlobalDay(week: number, day: number): number {
+  return (week - 1) * DAYS_PER_WEEK + day
+}
+
 type SelectionSource = 'auto' | 'manual'
 
 interface StoredSelection {
@@ -49,7 +52,6 @@ interface StoredSelection {
 }
 
 interface StudyTaskPanelProps {
-  tasks: StudyTask[]
   scheduleTasks: ScheduleTask[]
   completedTaskIds: Set<number>
   onCheckIn: (taskId: number, note: string) => void
@@ -161,82 +163,28 @@ function findMappedScheduleTask(
   return scheduleTasks.find((t) => t.subject === 'reading')
 }
 
-function buildMaterialsMap() {
-  const map = new Map<string, MaterialSection[]>()
-  studyMaterialsSummer4to5.forEach((item) => {
-    map.set(item.taskId, item.sections)
-  })
-  return map
-}
-
-const materialsMap = buildMaterialsMap()
-
-function MaterialSectionView({ section }: { section: MaterialSection }) {
-  if (section.type === 'poem' || section.type === 'text' || section.type === 'template') {
-    return (
-      <div className="whitespace-pre-wrap text-sm leading-relaxed text-[#2C3E50]">
-        {section.content}
-      </div>
-    )
-  }
-
-  if (section.type === 'list' || section.type === 'checklist' || section.type === 'questions') {
-    return (
-      <ol className="space-y-1.5 text-sm text-[#2C3E50]">
-        {section.items?.map((item, index) => (
-          <li key={index} className="flex gap-2">
-            {section.type === 'questions' ? (
-              <span className="font-extrabold shrink-0">{index + 1}.</span>
-            ) : (
-              <span className="shrink-0 mt-1.5 w-1.5 h-1.5 rounded-full bg-[#2C3E50]" />
-            )}
-            <span className="leading-relaxed">{item}</span>
-          </li>
-        ))}
-      </ol>
-    )
-  }
-
-  if (section.type === 'dialogue') {
-    return (
-      <div className="whitespace-pre-wrap text-sm leading-relaxed text-[#2C3E50] italic">
-        {section.content}
-      </div>
-    )
-  }
-
-  return null
-}
-
 export default function StudyTaskPanel({
-  tasks,
   scheduleTasks,
   completedTaskIds,
   onCheckIn,
   startDate = STUDY_PLAN_START_DATE,
 }: StudyTaskPanelProps) {
-  const [selectedWeek, setSelectedWeek] = useState(1)
-  const [selectedDay, setSelectedDay] = useState(1)
-  const [selectionSource, setSelectionSource] = useState<SelectionSource>('auto')
-  const [selectedSubject, setSelectedSubject] = useState<'chinese' | 'math' | 'english' | 'habit'>('chinese')
-  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
-  const [expandedMaterialIds, setExpandedMaterialIds] = useState<Set<string>>(new Set())
-  const [isHydrated, setIsHydrated] = useState(false)
-
-  useEffect(() => {
+  const tasks = studyPlanSummer4to5
+  const initialSelection = useMemo(() => {
     const stored = readStoredSelection()
     if (stored && stored.source === 'manual') {
-      setSelectedWeek(stored.week)
-      setSelectedDay(stored.day)
-      setSelectionSource('manual')
-    } else {
-      const auto = getAutoWeekDay(startDate)
-      setSelectedWeek(auto.week)
-      setSelectedDay(auto.day)
-      setSelectionSource('auto')
+      return { week: stored.week, day: stored.day, source: 'manual' as SelectionSource }
     }
-    setIsHydrated(true)
+    const auto = getAutoWeekDay(startDate)
+    return { week: auto.week, day: auto.day, source: 'auto' as SelectionSource }
   }, [startDate])
+
+  const [selectedWeek, setSelectedWeek] = useState(initialSelection.week)
+  const [selectedDay, setSelectedDay] = useState(initialSelection.day)
+  const [selectionSource, setSelectionSource] = useState<SelectionSource>(initialSelection.source)
+  const [selectedSubject, setSelectedSubject] = useState<'chinese' | 'math' | 'english' | 'habit'>('chinese')
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
+  const [isHydrated] = useState(true)
 
   const handleWeekChange = (week: number) => {
     setSelectedWeek(week)
@@ -258,9 +206,14 @@ export default function StudyTaskPanel({
     clearStoredSelection()
   }
 
+  const currentGlobalDay = useMemo(
+    () => getGlobalDay(selectedWeek, selectedDay),
+    [selectedWeek, selectedDay]
+  )
+
   const todayTasks = useMemo(() => {
-    return tasks.filter((task) => task.week === selectedWeek && task.day === selectedDay)
-  }, [tasks, selectedWeek, selectedDay])
+    return tasks.filter((task) => task.week === selectedWeek && task.day === currentGlobalDay)
+  }, [tasks, selectedWeek, currentGlobalDay])
 
   const taskMap = useMemo(() => {
     const map = new Map<string, StudyTask>()
@@ -291,18 +244,6 @@ export default function StudyTaskPanel({
     })
   }
 
-  const toggleMaterialExpand = (id: string) => {
-    setExpandedMaterialIds((prev) => {
-      const next = new Set(prev)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
-      }
-      return next
-    })
-  }
-
   const hasAnyScheduleTask = scheduleTasks.length > 0
   const autoToday = useMemo(() => getAutoWeekDay(startDate), [startDate])
 
@@ -310,12 +251,8 @@ export default function StudyTaskPanel({
     const task = taskMap.get(config.key)
     const Icon = config.icon
     const isExpanded = task ? expandedIds.has(task.id) : false
-    const isMaterialExpanded = task ? expandedMaterialIds.has(task.id) : false
     const mappedTask = task ? mappingMap.get(config.key) : undefined
     const isCompleted = mappedTask ? completedTaskIds.has(mappedTask.id) : false
-    const materials = task ? materialsMap.get(task.id) : undefined
-    const primaryMaterial = materials?.[0]
-    const extraMaterials = materials?.slice(1) ?? []
 
     if (!task) {
       return (
@@ -394,47 +331,7 @@ export default function StudyTaskPanel({
             </div>
           )}
 
-          {primaryMaterial && (
-            <div className="mt-3">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#2C3E50]">
-                <FileText className="w-3.5 h-3.5" />
-                <span>学习材料</span>
-              </div>
-              <div className="mt-2 space-y-3 bg-white/70 rounded-xl p-3 border border-[#2C3E50]/10">
-                <div>
-                  <h4 className="text-xs font-extrabold text-[#2C3E50] mb-1.5">
-                    {primaryMaterial.title}
-                  </h4>
-                  <MaterialSectionView section={primaryMaterial} />
-                </div>
-
-                {isMaterialExpanded &&
-                  extraMaterials.map((section, index) => (
-                    <div key={`${task.id}-extra-${index}`}>
-                      <h4 className="text-xs font-extrabold text-[#2C3E50] mb-1.5">
-                        {section.title}
-                      </h4>
-                      <MaterialSectionView section={section} />
-                    </div>
-                  ))}
-              </div>
-
-              {extraMaterials.length > 0 && (
-                <button
-                  onClick={() => toggleMaterialExpand(task.id)}
-                  className="mt-2 flex items-center gap-1 text-xs font-bold text-[#2C3E50] hover:underline"
-                >
-                  <span>{isMaterialExpanded ? '收起其余材料' : `展开其余 ${extraMaterials.length} 项材料`}</span>
-                  <ChevronDown
-                    className={cn(
-                      'w-3.5 h-3.5 transition-transform duration-200',
-                      isMaterialExpanded && 'rotate-180'
-                    )}
-                  />
-                </button>
-              )}
-            </div>
-          )}
+          {task && <LazyMaterialView taskId={task.id} />}
 
           {task.parentTip && (
             <div className="mt-3 flex gap-2 text-xs text-[#7F8C8D] bg-white/50 rounded-xl p-3">

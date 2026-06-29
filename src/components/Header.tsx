@@ -1,6 +1,6 @@
 import { useAuth } from '@/hooks/useAuth'
 import { Flame } from 'lucide-react'
-import { trpc } from '@/providers/trpc'
+import { trpc } from '@/lib/trpc'
 
 export default function Header() {
   const { user } = useAuth()
