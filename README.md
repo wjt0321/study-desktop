@@ -1,16 +1,24 @@
 # 四升五暑期学习计划
 
-一个适合家庭自用的本地学习打卡项目，面向小学四年级升五年级暑期场景。
+适合家庭自用的本地学习打卡项目，面向小学四年级升五年级暑期场景。
 
-当前版本已经调整为：
+当前版本已调整为：
 - 默认免登录
 - 单用户家庭模式
 - 内置 6 周语文 / 数学 / 英语 / 习惯培养学习骨架
 - 支持每日任务打卡、积分累计、连续打卡、成就激励
 
+## 技术栈
+
+- **前端**: React 19 + React Router v7 + shadcn/ui + Tailwind CSS 3.4
+- **后端**: Hono + tRPC
+- **数据库**: SQLite（better-sqlite3 + Drizzle ORM）
+- **构建工具**: Vite 7 + esbuild
+- **测试**: Vitest
+
 ## 这个版本有什么
 
-- 首页直接展示 `6 周暑期学习安排`
+- 首页直接展示 6 周暑期学习安排
 - 首次使用可一键生成每日任务
 - 每日任务包含：晨读、语文、数学、英语、运动、阅读整理
 - 打卡后自动累计积分
@@ -30,46 +38,55 @@
 ### 1. 环境要求
 
 - Node.js >= 20
-- MySQL >= 8
+- 无需安装 MySQL，项目使用 SQLite
 
 ### 2. 安装依赖
 
 ```bash
-npm install
+pnpm install
 ```
-
-如果 Windows 下 `npm install` 偶发出现 npm 自身报错，可重试一次，或先升级 npm。
 
 ### 3. 配置环境变量
 
-复制 `.env.example` 为 `.env`，至少填写：
+复制 `.env.example` 为 `.env`，至少确认：
 
 ```env
 LOCAL_MODE=true
-DATABASE_URL=mysql://root:你的密码@localhost:3306/summer_study
+DATABASE_URL=./data/study.db
 ```
 
 默认不需要填写任何 Kimi OAuth 变量。
 
-### 4. 创建数据库
-
-```sql
-CREATE DATABASE summer_study CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-```
-
-### 5. 推送数据库结构
+### 4. 推送数据库结构
 
 ```bash
-npm run db:push
+pnpm db:push
 ```
 
-### 6. 启动开发环境
+数据库文件会生成在 `data/study.db`。
+
+### 5. 启动开发环境
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 打开 `http://localhost:3000`
+
+## 可用命令
+
+| 命令 | 说明 |
+|------|------|
+| `pnpm dev` | 启动开发环境（端口 3000） |
+| `pnpm build` | 生产构建 |
+| `pnpm start` | 生产模式启动 |
+| `pnpm check` | TypeScript 类型检查 |
+| `pnpm lint` | ESLint 检查 |
+| `pnpm format` | Prettier 格式化 |
+| `pnpm test` | 运行 Vitest 测试 |
+| `pnpm db:push` | 推送 schema 到 SQLite |
+| `pnpm db:generate` | 生成 Drizzle 迁移文件 |
+| `pnpm db:migrate` | 执行迁移 |
 
 ## 后续建议
 
