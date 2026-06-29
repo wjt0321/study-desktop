@@ -13,8 +13,8 @@ export default function BottomNav() {
   const navigate = useNavigate()
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 h-[80px] bg-white border-t-[3px] border-[#2C3E50] pb-[env(safe-area-inset-bottom)]">
-      <div className="max-w-lg mx-auto h-full flex items-center justify-around">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 h-[80px] bg-white border-t-[3px] border-[#2C3E50] pb-[env(safe-area-inset-bottom)] md:sticky md:bottom-auto md:left-auto md:right-auto md:h-auto md:mt-8">
+      <div className="max-w-lg mx-auto h-full md:h-auto flex items-center justify-around md:justify-center md:gap-6 md:px-4 md:py-3">
         {tabs.map((tab) => {
           const isActive = location.pathname === tab.path
           const Icon = tab.icon

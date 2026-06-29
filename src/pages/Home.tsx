@@ -209,7 +209,7 @@ export default function Home() {
   )
 
   return (
-    <div className="min-h-screen bg-[#FFE066] pb-24 lg:pb-8">
+    <div className="min-h-screen bg-[#FFE066] pb-32 md:pb-12 lg:pb-10">
       <Header />
 
       <main className="max-w-lg lg:max-w-7xl mx-auto pt-[88px] px-4">

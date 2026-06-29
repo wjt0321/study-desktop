@@ -218,6 +218,7 @@ export default function StudyTaskPanel({
   const [selectedWeek, setSelectedWeek] = useState(1)
   const [selectedDay, setSelectedDay] = useState(1)
   const [selectionSource, setSelectionSource] = useState<SelectionSource>('auto')
+  const [selectedSubject, setSelectedSubject] = useState<'chinese' | 'math' | 'english' | 'habit'>('chinese')
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set())
   const [expandedMaterialIds, setExpandedMaterialIds] = useState<Set<string>>(new Set())
   const [isHydrated, setIsHydrated] = useState(false)
@@ -305,8 +306,196 @@ export default function StudyTaskPanel({
   const hasAnyScheduleTask = scheduleTasks.length > 0
   const autoToday = useMemo(() => getAutoWeekDay(startDate), [startDate])
 
+  const renderTaskCard = (config: SubjectConfig) => {
+    const task = taskMap.get(config.key)
+    const Icon = config.icon
+    const isExpanded = task ? expandedIds.has(task.id) : false
+    const isMaterialExpanded = task ? expandedMaterialIds.has(task.id) : false
+    const mappedTask = task ? mappingMap.get(config.key) : undefined
+    const isCompleted = mappedTask ? completedTaskIds.has(mappedTask.id) : false
+    const materials = task ? materialsMap.get(task.id) : undefined
+    const primaryMaterial = materials?.[0]
+    const extraMaterials = materials?.slice(1) ?? []
+
+    if (!task) {
+      return (
+        <div
+          key={config.key}
+          className="rounded-2xl p-4 border-[2px] border-dashed border-[#CBD5E0] bg-[#F8F9FA]"
+        >
+          <p className="text-sm text-[#7F8C8D]">今日暂无{config.label}任务</p>
+        </div>
+      )
+    }
+
+    return (
+      <div
+        key={task.id}
+        className={cn(
+          'rounded-2xl border-[2px] border-[#2C3E50] overflow-hidden transition-opacity',
+          isCompleted && 'opacity-70'
+        )}
+        style={{ backgroundColor: config.bg }}
+      >
+        <div className="p-4">
+          <div className="flex items-start gap-3">
+            <div
+              className={cn(
+                'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border-[2px] border-[#2C3E50]',
+                isCompleted && 'grayscale'
+              )}
+              style={{ backgroundColor: config.color }}
+            >
+              <Icon className="w-5 h-5 text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-2">
+                <h3
+                  className={cn(
+                    'font-extrabold text-[#2C3E50]',
+                    isCompleted && 'line-through text-[#7F8C8D]'
+                  )}
+                >
+                  {task.title}
+                </h3>
+                <span className="flex items-center gap-1 text-xs font-bold text-[#7F8C8D] shrink-0">
+                  <Clock className="w-3 h-3" />
+                  {task.expectedMinutes} 分钟
+                </span>
+              </div>
+              <p className="text-sm text-[#2C3E50] mt-1 leading-relaxed">{task.objective}</p>
+            </div>
+          </div>
+
+          {task.steps.length > 0 && (
+            <div className="mt-3">
+              <button
+                onClick={() => toggleExpand(task.id)}
+                className="flex items-center gap-1 text-xs font-bold text-[#2C3E50] hover:underline"
+              >
+                <span>查看步骤</span>
+                <ChevronDown
+                  className={cn(
+                    'w-3.5 h-3.5 transition-transform duration-200',
+                    isExpanded && 'rotate-180'
+                  )}
+                />
+              </button>
+              {isExpanded && (
+                <ol className="mt-2 space-y-2 text-sm text-[#2C3E50] bg-white/60 rounded-xl p-3 border border-[#2C3E50]/10">
+                  {task.steps.map((step, index) => (
+                    <li key={index} className="flex gap-2">
+                      <span className="font-extrabold text-[#2C3E50] shrink-0">{index + 1}.</span>
+                      <span className="leading-relaxed">{step}</span>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          )}
+
+          {primaryMaterial && (
+            <div className="mt-3">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-[#2C3E50]">
+                <FileText className="w-3.5 h-3.5" />
+                <span>学习材料</span>
+              </div>
+              <div className="mt-2 space-y-3 bg-white/70 rounded-xl p-3 border border-[#2C3E50]/10">
+                <div>
+                  <h4 className="text-xs font-extrabold text-[#2C3E50] mb-1.5">
+                    {primaryMaterial.title}
+                  </h4>
+                  <MaterialSectionView section={primaryMaterial} />
+                </div>
+
+                {isMaterialExpanded &&
+                  extraMaterials.map((section, index) => (
+                    <div key={`${task.id}-extra-${index}`}>
+                      <h4 className="text-xs font-extrabold text-[#2C3E50] mb-1.5">
+                        {section.title}
+                      </h4>
+                      <MaterialSectionView section={section} />
+                    </div>
+                  ))}
+              </div>
+
+              {extraMaterials.length > 0 && (
+                <button
+                  onClick={() => toggleMaterialExpand(task.id)}
+                  className="mt-2 flex items-center gap-1 text-xs font-bold text-[#2C3E50] hover:underline"
+                >
+                  <span>{isMaterialExpanded ? '收起其余材料' : `展开其余 ${extraMaterials.length} 项材料`}</span>
+                  <ChevronDown
+                    className={cn(
+                      'w-3.5 h-3.5 transition-transform duration-200',
+                      isMaterialExpanded && 'rotate-180'
+                    )}
+                  />
+                </button>
+              )}
+            </div>
+          )}
+
+          {task.parentTip && (
+            <div className="mt-3 flex gap-2 text-xs text-[#7F8C8D] bg-white/50 rounded-xl p-3">
+              <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span className="leading-relaxed">{task.parentTip}</span>
+            </div>
+          )}
+
+          {task.resources && task.resources.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {task.resources.map((resource, index) => (
+                <span
+                  key={index}
+                  className="inline-flex items-center px-2 py-1 rounded-lg bg-white/80 border border-[#2C3E50]/10 text-xs font-bold text-[#2C3E50]"
+                >
+                  {resource.label}
+                </span>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-4">
+            {!hasAnyScheduleTask || !mappedTask ? (
+              <button
+                disabled
+                className="w-full py-2.5 rounded-xl border-[2px] border-[#CBD5E0] bg-[#F8F9FA] text-sm font-bold text-[#7F8C8D] flex items-center justify-center gap-2"
+              >
+                <AlertCircle className="w-4 h-4" />
+                请先初始化每日任务
+              </button>
+            ) : isCompleted ? (
+              <button
+                disabled
+                className="w-full py-2.5 rounded-xl border-[2px] border-[#2C3E50] bg-[#4ECDC4] text-white text-sm font-bold flex items-center justify-center gap-2"
+              >
+                <Check className="w-4 h-4" />
+                已完成 · +{mappedTask.points} 分
+              </button>
+            ) : (
+              <button
+                onClick={() =>
+                  onCheckIn(
+                    mappedTask.id,
+                    `${config.label}：${task.title} 完成打卡`
+                  )
+                }
+                className="w-full py-2.5 rounded-xl border-[2px] border-[#2C3E50] bg-white text-[#2C3E50] text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#FFE066] transition-colors neo-border-sm-active"
+                style={{ boxShadow: '2px 2px 0px #2C3E50' }}
+              >
+                <Check className="w-4 h-4" />
+                标记完成 · +{mappedTask.points} 分
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="bg-white rounded-3xl p-5 neo-border mb-6 lg:mb-0 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto">
+    <div className="bg-white rounded-3xl p-5 pb-8 neo-border mb-6 lg:mb-0 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pb-24">
       <div className="flex items-center gap-2 mb-2">
         <Lightbulb className="w-5 h-5 text-[#FF6B6B]" />
         <h2 className="text-xl font-extrabold text-[#2C3E50]">今日学习任务</h2>
@@ -389,198 +578,49 @@ export default function StudyTaskPanel({
         </div>
       </div>
 
-      {/* 任务卡片 */}
-      <div className="space-y-4">
-        {subjectConfigs.map((config) => {
-          const task = taskMap.get(config.key)
-          const Icon = config.icon
-          const isExpanded = task ? expandedIds.has(task.id) : false
-          const isMaterialExpanded = task ? expandedMaterialIds.has(task.id) : false
-          const mappedTask = task ? mappingMap.get(config.key) : undefined
-          const isCompleted = mappedTask ? completedTaskIds.has(mappedTask.id) : false
-          const materials = task ? materialsMap.get(task.id) : undefined
-          const primaryMaterial = materials?.[0]
-          const extraMaterials = materials?.slice(1) ?? []
-
-          if (!task) {
+      {/* 中大屏学科 tab */}
+      <div className="hidden md:block mb-4">
+        <p className="text-xs font-bold text-[#7F8C8D] mb-2">选择科目</p>
+        <div className="grid grid-cols-4 gap-2">
+          {subjectConfigs.map((config) => {
+            const Icon = config.icon
             return (
-              <div
+              <button
                 key={config.key}
-                className="rounded-2xl p-4 border-[2px] border-dashed border-[#CBD5E0] bg-[#F8F9FA]"
+                onClick={() => setSelectedSubject(config.key)}
+                className={cn(
+                  'flex items-center justify-center gap-1.5 py-2.5 rounded-xl border-[2px] border-[#2C3E50] text-sm font-bold transition-all',
+                  selectedSubject === config.key
+                    ? 'text-white'
+                    : 'bg-white text-[#2C3E50] hover:bg-[#FFF8D6]'
+                )}
+                style={
+                  selectedSubject === config.key
+                    ? { backgroundColor: config.color }
+                    : undefined
+                }
               >
-                <p className="text-sm text-[#7F8C8D]">今日暂无{config.label}任务</p>
-              </div>
+                <Icon className="w-4 h-4" />
+                {config.label}
+              </button>
             )
-          }
+          })}
+        </div>
+      </div>
 
+      {/* 任务卡片：小屏全部显示，中大屏只显示选中科目 */}
+      <div className="space-y-4 md:space-y-0">
+        {subjectConfigs.map((config) => {
+          const isDesktopSelected = selectedSubject === config.key
           return (
             <div
-              key={task.id}
+              key={config.key}
               className={cn(
-                'rounded-2xl border-[2px] border-[#2C3E50] overflow-hidden transition-opacity',
-                isCompleted && 'opacity-70'
+                'block md:hidden',
+                isDesktopSelected && 'md:block'
               )}
-              style={{ backgroundColor: config.bg }}
             >
-              <div className="p-4">
-                {/* Header */}
-                <div className="flex items-start gap-3">
-                  <div
-                    className={cn(
-                      'w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border-[2px] border-[#2C3E50]',
-                      isCompleted && 'grayscale'
-                    )}
-                    style={{ backgroundColor: config.color }}
-                  >
-                    <Icon className="w-5 h-5 text-white" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2">
-                      <h3
-                        className={cn(
-                          'font-extrabold text-[#2C3E50]',
-                          isCompleted && 'line-through text-[#7F8C8D]'
-                        )}
-                      >
-                        {task.title}
-                      </h3>
-                      <span className="flex items-center gap-1 text-xs font-bold text-[#7F8C8D] shrink-0">
-                        <Clock className="w-3 h-3" />
-                        {task.expectedMinutes} 分钟
-                      </span>
-                    </div>
-                    <p className="text-sm text-[#2C3E50] mt-1 leading-relaxed">{task.objective}</p>
-                  </div>
-                </div>
-
-                {/* Steps 折叠区 */}
-                {task.steps.length > 0 && (
-                  <div className="mt-3">
-                    <button
-                      onClick={() => toggleExpand(task.id)}
-                      className="flex items-center gap-1 text-xs font-bold text-[#2C3E50] hover:underline"
-                    >
-                      <span>查看步骤</span>
-                      <ChevronDown
-                        className={cn(
-                          'w-3.5 h-3.5 transition-transform duration-200',
-                          isExpanded && 'rotate-180'
-                        )}
-                      />
-                    </button>
-                    {isExpanded && (
-                      <ol className="mt-2 space-y-2 text-sm text-[#2C3E50] bg-white/60 rounded-xl p-3 border border-[#2C3E50]/10">
-                        {task.steps.map((step, index) => (
-                          <li key={index} className="flex gap-2">
-                            <span className="font-extrabold text-[#2C3E50] shrink-0">{index + 1}.</span>
-                            <span className="leading-relaxed">{step}</span>
-                          </li>
-                        ))}
-                      </ol>
-                    )}
-                  </div>
-                )}
-
-                {/* Materials 默认展示首块，减少小朋友操作负担 */}
-                {primaryMaterial && (
-                  <div className="mt-3">
-                    <div className="flex items-center gap-1.5 text-xs font-bold text-[#2C3E50]">
-                      <FileText className="w-3.5 h-3.5" />
-                      <span>学习材料</span>
-                    </div>
-                    <div className="mt-2 space-y-3 bg-white/70 rounded-xl p-3 border border-[#2C3E50]/10">
-                      <div>
-                        <h4 className="text-xs font-extrabold text-[#2C3E50] mb-1.5">
-                          {primaryMaterial.title}
-                        </h4>
-                        <MaterialSectionView section={primaryMaterial} />
-                      </div>
-
-                      {isMaterialExpanded &&
-                        extraMaterials.map((section, index) => (
-                          <div key={`${task.id}-extra-${index}`}>
-                            <h4 className="text-xs font-extrabold text-[#2C3E50] mb-1.5">
-                              {section.title}
-                            </h4>
-                            <MaterialSectionView section={section} />
-                          </div>
-                        ))}
-                    </div>
-
-                    {extraMaterials.length > 0 && (
-                      <button
-                        onClick={() => toggleMaterialExpand(task.id)}
-                        className="mt-2 flex items-center gap-1 text-xs font-bold text-[#2C3E50] hover:underline"
-                      >
-                        <span>{isMaterialExpanded ? '收起其余材料' : `展开其余 ${extraMaterials.length} 项材料`}</span>
-                        <ChevronDown
-                          className={cn(
-                            'w-3.5 h-3.5 transition-transform duration-200',
-                            isMaterialExpanded && 'rotate-180'
-                          )}
-                        />
-                      </button>
-                    )}
-                  </div>
-                )}
-
-                {/* Resources */}
-                {task.resources && task.resources.length > 0 && (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {task.resources.map((resource, index) => (
-                      <span
-                        key={index}
-                        className="inline-flex items-center px-2 py-1 rounded-lg bg-white/80 border border-[#2C3E50]/10 text-xs font-bold text-[#2C3E50]"
-                      >
-                        {resource.label}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Parent Tip */}
-                {task.parentTip && (
-                  <div className="mt-3 flex gap-2 text-xs text-[#7F8C8D] bg-white/50 rounded-xl p-3">
-                    <Lightbulb className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                    <span className="leading-relaxed">{task.parentTip}</span>
-                  </div>
-                )}
-
-                {/* Check-in button */}
-                <div className="mt-4">
-                  {!mappedTask ? (
-                    <button
-                      disabled
-                      className="w-full py-2.5 rounded-xl border-[2px] border-[#CBD5E0] bg-[#F8F9FA] text-sm font-bold text-[#7F8C8D] flex items-center justify-center gap-2"
-                    >
-                      <AlertCircle className="w-4 h-4" />
-                      请先初始化每日任务
-                    </button>
-                  ) : isCompleted ? (
-                    <button
-                      disabled
-                      className="w-full py-2.5 rounded-xl border-[2px] border-[#2C3E50] bg-[#4ECDC4] text-white text-sm font-bold flex items-center justify-center gap-2"
-                    >
-                      <Check className="w-4 h-4" />
-                      已完成 · +{mappedTask.points} 分
-                    </button>
-                  ) : (
-                    <button
-                      onClick={() =>
-                        onCheckIn(
-                          mappedTask.id,
-                          `${config.label}：${task.title} 完成打卡`
-                        )
-                      }
-                      className="w-full py-2.5 rounded-xl border-[2px] border-[#2C3E50] bg-white text-[#2C3E50] text-sm font-bold flex items-center justify-center gap-2 hover:bg-[#FFE066] transition-colors neo-border-sm-active"
-                      style={{ boxShadow: '2px 2px 0px #2C3E50' }}
-                    >
-                      <Check className="w-4 h-4" />
-                      标记完成 · +{mappedTask.points} 分
-                    </button>
-                  )}
-                </div>
-              </div>
+              {renderTaskCard(config)}
             </div>
           )
         })}
