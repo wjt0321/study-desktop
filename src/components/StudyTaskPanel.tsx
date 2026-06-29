@@ -495,7 +495,7 @@ export default function StudyTaskPanel({
   }
 
   return (
-    <div className="bg-white rounded-3xl p-5 pb-8 neo-border mb-6 lg:mb-0 lg:max-h-[calc(100vh-8rem)] lg:overflow-y-auto lg:pb-24">
+    <div className="bg-white rounded-3xl p-5 pb-8 neo-border mb-6 lg:mb-0">
       <div className="flex items-center gap-2 mb-2">
         <Lightbulb className="w-5 h-5 text-[#FF6B6B]" />
         <h2 className="text-xl font-extrabold text-[#2C3E50]">今日学习任务</h2>

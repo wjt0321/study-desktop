@@ -54,10 +54,10 @@ export default function Profile() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFE066] pb-24">
+    <div className="min-h-screen bg-[#FFE066] pb-24 lg:pb-0">
       <Header />
 
-      <main className="max-w-lg mx-auto pt-[88px] px-4">
+      <main className="max-w-lg mx-auto pt-[88px] px-4 lg:pb-12">
         {/* User card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}

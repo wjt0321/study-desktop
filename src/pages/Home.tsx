@@ -107,7 +107,7 @@ export default function Home() {
   }
 
   const weeklyPlanCard = (
-    <div className="bg-white rounded-3xl p-5 neo-border lg:sticky lg:top-24">
+    <div className="bg-white rounded-3xl p-5 neo-border">
       <div className="flex items-center gap-2 mb-3">
         <Sparkles className="w-5 h-5 text-[#FF6B6B]" />
         <h2 className="text-xl font-extrabold text-[#2C3E50]">6 周学习安排</h2>
@@ -185,7 +185,7 @@ export default function Home() {
   )
 
   const scheduleCard = !tasks?.length ? (
-    <div className="bg-white rounded-3xl p-5 neo-border lg:sticky lg:top-24">
+    <div className="bg-white rounded-3xl p-5 neo-border">
       <h2 className="text-xl font-extrabold text-[#2C3E50] mb-2">初始化每日任务</h2>
       <p className="text-sm text-[#2C3E50] mb-4">
         我已经预置了适合四升五暑期使用的 6 个日常任务，首次使用点一下就能开始。
@@ -199,7 +199,7 @@ export default function Home() {
       </Button>
     </div>
   ) : (
-    <div className="lg:sticky lg:top-24">
+    <div>
       <TaskTimeline
         tasks={tasks}
         completedTaskIds={completedTaskIds}
@@ -209,10 +209,10 @@ export default function Home() {
   )
 
   return (
-    <div className="min-h-screen bg-[#FFE066] pb-32 md:pb-12 lg:pb-10">
+    <div className="min-h-screen bg-[#FFE066] pb-24 lg:pb-0">
       <Header />
 
-      <main className="max-w-lg lg:max-w-7xl mx-auto pt-[88px] px-4">
+      <main className="max-w-lg lg:max-w-7xl mx-auto pt-[88px] px-4 lg:pb-12">
         {/* 顶部进度总览 */}
         <div className="bg-white rounded-3xl p-5 neo-border mb-6">
           <div className="flex items-start justify-between gap-4">
@@ -253,7 +253,7 @@ export default function Home() {
           <div className="order-2 lg:order-1">{weeklyPlanCard}</div>
 
           {/* 中栏：今日学习任务 */}
-          <div className="order-1 lg:order-2 lg:sticky lg:top-24">
+          <div className="order-1 lg:order-2">
             <StudyTaskPanel
               tasks={studyPlanSummer4to5}
               scheduleTasks={tasks ?? []}

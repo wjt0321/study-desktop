@@ -69,10 +69,10 @@ export default function Achievements() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FFE066] pb-24">
+    <div className="min-h-screen bg-[#FFE066] pb-24 lg:pb-0">
       <Header />
 
-      <main className="max-w-lg mx-auto pt-[88px] px-4">
+      <main className="max-w-lg mx-auto pt-[88px] px-4 lg:pb-12">
         {/* Header section */}
         <div className="text-center mb-6">
           <h2 className="text-2xl font-extrabold text-[#2C3E50] mb-2">成就徽章墙</h2>
