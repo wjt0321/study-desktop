@@ -1,0 +1,163 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 210 29% 24%;
+    --card: 0 0% 100%;
+    --card-foreground: 210 29% 24%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 210 29% 24%;
+    --primary: 0 100% 71%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 174 62% 55%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 48 100% 70%;
+    --muted-foreground: 210 14% 50%;
+    --accent: 48 100% 70%;
+    --accent-foreground: 210 29% 24%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 210 29% 24%;
+    --input: 210 29% 24%;
+    --ring: 0 100% 71%;
+    --radius: 1rem;
+    --chart-1: 0 100% 71%;
+    --chart-2: 174 62% 55%;
+    --chart-3: 48 100% 70%;
+    --chart-4: 197 71% 55%;
+    --chart-5: 145 63% 49%;
+    --sidebar-background: 48 100% 70%;
+    --sidebar-foreground: 210 29% 24%;
+    --sidebar-primary: 0 100% 71%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 174 62% 55%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 210 29% 24%;
+    --sidebar-ring: 0 100% 71%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-[#FFE066] text-foreground;
+    font-family: 'Nunito', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer utilities {
+  .neo-border {
+    border: 3px solid #2C3E50;
+    box-shadow: 4px 4px 0px #2C3E50;
+  }
+
+  .neo-border-sm {
+    border: 2px solid #2C3E50;
+    box-shadow: 2px 2px 0px #2C3E50;
+  }
+
+  .neo-border-active:active {
+    transform: translate(4px, 4px);
+    box-shadow: 0px 0px 0px #2C3E50;
+  }
+
+  .neo-border-sm-active:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px #2C3E50;
+  }
+
+  .text-shadow-neo {
+    text-shadow: 2px 2px 0px #2C3E50;
+  }
+
+  .animate-breathe {
+    animation: breathe 2s ease-in-out infinite;
+  }
+
+  .animate-wave-x {
+    animation: waveX 3s ease-in-out infinite;
+  }
+
+  .animate-bounce-in {
+    animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes waveX {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0); opacity: 0; }
+  60% { transform: scale(1.15); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes slideUp {
+  0% { transform: translateY(100%); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+@keyframes stamp {
+  0% { transform: scale(3) rotate(-15deg); opacity: 0; }
+  60% { transform: scale(0.8) rotate(5deg); }
+  100% { transform: scale(1) rotate(var(--final-rotate, 0deg)); opacity: 1; }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2C3E50;
+  border-radius: 3px;
+}
+
+/* Liquid wavy counter animation */
+@keyframes liquidWave {
+  0% { filter: url('#liquidFilter'); }
+  100% { filter: url('#liquidFilter'); }
+}
+
+/* Ring progress animation */
+@keyframes progressGlow {
+  0%, 100% { filter: drop-shadow(0 0 4px rgba(78, 205, 196, 0.5)); }
+  50% { filter: drop-shadow(0 0 8px rgba(78, 205, 196, 0.8)); }
+}
