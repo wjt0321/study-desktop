@@ -2,7 +2,9 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import type { HttpBindings } from "@hono/node-server";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
-import { pathToFileURL } from "node:url";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import { migrate } from "drizzle-orm/better-sqlite3/migrator";
 import { appRouter } from "./router";
 import { createContext } from "./context";
 import { env } from "./lib/env";
@@ -10,6 +12,7 @@ import { createOAuthCallbackHandler } from "./kimi/auth";
 import { findAvailablePort } from "./lib/port";
 import { serveStaticFiles } from "./lib/vite";
 import { Paths } from "@contracts/constants";
+import { getDb } from "./queries/connection";
 
 export { findAvailablePort } from "./lib/port";
 export { serveStaticFiles } from "./lib/vite";
@@ -20,6 +23,17 @@ let shutdownHandler: (() => void) | null = null;
 
 export function registerShutdown(handler: () => void) {
   shutdownHandler = handler;
+}
+
+export async function runMigrations() {
+  const db = getDb();
+  const migrationsFolder = path.join(
+    path.dirname(fileURLToPath(import.meta.url)),
+    "..",
+    "db",
+    "migrations",
+  );
+  migrate(db, { migrationsFolder });
 }
 
 // Lightweight exit endpoint that should not be wrapped in body-limit middleware.
@@ -65,6 +79,7 @@ const isMainModule =
   import.meta.url === pathToFileURL(process.argv[1] ?? "").href;
 
 if (env.isProduction && isMainModule) {
+  await runMigrations();
   serveStaticFiles(app);
 
   const preferredPort = parseInt(process.env.PORT || "3000", 10);

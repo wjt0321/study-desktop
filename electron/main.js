@@ -109,7 +109,12 @@ async function startServer() {
 
   const bootModule = await import(pathToFileURL(serverPath).href)
   const bootApp = bootModule.default
-  const { findAvailablePort, serveStaticFiles, registerShutdown } = bootModule
+  const { findAvailablePort, serveStaticFiles, registerShutdown, runMigrations } = bootModule
+
+  if (runMigrations) {
+    await runMigrations()
+    logMessage('[electron] database migrations applied')
+  }
 
   if (!bootApp?.fetch) {
     throw new Error('Invalid server module: default export is not a Hono app')
