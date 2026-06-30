@@ -24,9 +24,9 @@
 
 项目内置了一个纯静态 Demo 页面（无后端、无数据库），展示 6 周学习计划和样例数据：
 
-👉 **[点击查看 docs 目录中的静态 Demo](./docs/)**
+👉 **[点击预览在线 Demo](https://wjt0321.github.io/study-desktop/)**
 
-> 发布到 GitHub Pages 前，请把仓库实际 Pages 地址补成真实链接；当前仓库内默认先指向本地 `docs/` 目录，避免 README 长期保留占位 URL。
+> 仓库内也保留了一份静态页面源码：[`docs/index.html`](./docs/index.html)。若 GitHub Pages 尚未完成部署，可先直接查看 `docs/` 目录内容。
 
 ## 🖼️ 功能一览
 
