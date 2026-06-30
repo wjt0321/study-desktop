@@ -137,16 +137,20 @@ pnpm dev
 👉 **[README-release.md](./README-release.md)**  
 补充原理说明见：**[DISTRIBUTION.md](./DISTRIBUTION.md)**
 
-构建命令：
+### 直接下载
+
+最新版本：**[v0.2.0 下载](https://github.com/wjt0321/study-desktop/releases/tag/v0.2.0)**
+
+- `四升五暑期学习 0.2.0.exe` —— 便携版，双击运行
+- `四升五暑期学习 Setup 0.2.0.exe` —— Windows 安装包
+
+### 自行打包
 
 ```bash
 pnpm electron:build
 ```
 
-产物位于 `release-builds-4/`：
-
-- `四升五暑期学习 0.1.0.exe` —— 便携版，双击运行
-- `四升五暑期学习 Setup 0.1.0.exe` —— Windows 安装包
+产物位于 `release-builds-4/`。
 
 ## 🤝 参与贡献
 

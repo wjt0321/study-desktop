@@ -35,8 +35,10 @@ pnpm electron:build
 
 会在构建输出目录中生成：
 
-- `四升五暑期学习 0.1.0.exe`：Windows 便携版，双击即用
-- `四升五暑期学习 Setup 0.1.0.exe`：Windows 安装包
+- `四升五暑期学习 0.2.0.exe`：Windows 便携版，双击即用
+- `四升五暑期学习 Setup 0.2.0.exe`：Windows 安装包
+
+> 也可直接下载已构建好的最新版本：[GitHub Releases v0.2.0](https://github.com/wjt0321/study-desktop/releases/tag/v0.2.0)
 
 当前 `package.json` 中 electron-builder 输出目录配置为：
 
@@ -85,10 +87,11 @@ Electron userData/data/study.db
 
 1. Electron 主进程启动
 2. 后台启动本地 Hono 服务
-3. 初始化或读取本地 SQLite 数据
-4. 打开应用窗口
+3. 自动运行数据库迁移，创建 `schedule_tasks`、`check_ins` 等表
+4. 初始化或读取本地 SQLite 数据
+5. 打开应用窗口
 
-因此首次启动可能比普通网页慢几秒，这属于正常现象。
+因此首次启动可能比普通网页慢几秒，这属于正常现象。从 v0.2.0 开始，首次启动不再需要手动执行 `pnpm db:push`。
 
 ## 常见交付说明
 
