@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>四升五暑期学习 · Demo</title>
+  <title>四升五暑期学习 · 静态 Demo</title>
   <style>
     :root {
-      --bg: #FFE066;
-      --ink: #2C3E50;
-      --muted: #7F8C8D;
-      --card: #FFFFFF;
-      --red: #FF6B6B;
-      --blue: #45B7D1;
-      --purple: #9B59B6;
-      --green: #2ECC71;
-      --orange: #FF8A65;
-      --teal: #4ECDC4;
+      --bg: #ffe066;
+      --bg-soft: #fff8d6;
+      --ink: #2c3e50;
+      --muted: #6b7280;
+      --card: #ffffff;
+      --line: #2c3e50;
+      --red: #ff6b6b;
+      --blue: #45b7d1;
+      --green: #2ecc71;
+      --purple: #9b59b6;
+      --orange: #ff8a65;
+      --shadow: 0 6px 0 #2c3e50;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,332 +27,457 @@
       color: var(--ink);
       line-height: 1.5;
     }
-    .container { max-width: 640px; margin: 0 auto; padding: 0 16px 80px; }
-
-    /* Header */
-    header {
-      position: sticky; top: 0; z-index: 50;
-      background: var(--bg);
-      border-bottom: 3px solid var(--ink);
-      padding: 14px 0;
+    a { color: inherit; text-decoration: none; }
+    .page { max-width: 1240px; margin: 0 auto; padding: 20px 16px 48px; }
+    .hero {
+      background: var(--card);
+      border: 3px solid var(--line);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1.3fr .9fr;
+      gap: 18px;
+      margin-bottom: 20px;
     }
-    .header-inner {
-      max-width: 640px; margin: 0 auto; padding: 0 16px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
     .brand-icon {
-      width: 40px; height: 40px; border-radius: 50%;
-      background: var(--card); border: 3px solid var(--ink);
+      width: 58px; height: 58px; border-radius: 18px;
+      border: 3px solid var(--line); background: var(--bg);
       display: flex; align-items: center; justify-content: center;
-      font-size: 22px;
+      font-size: 28px; font-weight: 900;
     }
-    .brand-title { font-size: 20px; font-weight: 900; }
-    .header-right { display: flex; align-items: center; gap: 10px; }
-    .streak {
-      display: flex; align-items: center; gap: 4px;
-      background: var(--red); color: #fff;
-      padding: 5px 12px; border-radius: 999px;
-      border: 2px solid var(--ink); font-weight: 800; font-size: 14px;
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px;
+      background: var(--bg-soft); border: 2px solid var(--line);
+      font-size: 13px; font-weight: 800;
     }
-    .avatar {
-      width: 38px; height: 38px; border-radius: 50%;
-      background: var(--card); border: 3px solid var(--ink);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 20px;
+    h1 {
+      margin: 10px 0 10px;
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.08;
+      font-weight: 900;
     }
-
-    /* Banner */
+    .lead {
+      margin: 0 0 16px;
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 60ch;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 48px; padding: 0 18px;
+      border-radius: 16px; border: 3px solid var(--line);
+      font-size: 15px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 4px 0 var(--line);
+      transition: transform .08s ease, box-shadow .08s ease;
+      background: var(--card);
+    }
+    .btn:hover { transform: translateY(1px); box-shadow: 0 3px 0 var(--line); }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-secondary { background: var(--bg-soft); }
+    .hero-side {
+      display: grid; gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-content: start;
+    }
+    .mini-card {
+      background: var(--bg-soft);
+      border: 3px solid var(--line);
+      border-radius: 20px;
+      padding: 14px;
+      min-height: 124px;
+    }
+    .mini-card .kicker { font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 8px; }
+    .mini-card .value { font-size: 26px; font-weight: 900; line-height: 1; margin-bottom: 8px; }
+    .mini-card .desc { font-size: 13px; color: var(--muted); }
     .notice {
-      margin: 16px 0 10px;
-      padding: 10px 14px;
-      background: rgba(255,255,255,0.75);
-      border: 2px dashed var(--ink);
-      border-radius: 14px;
-      font-size: 13px; color: var(--muted); text-align: center;
+      margin-bottom: 20px; padding: 12px 14px; border-radius: 18px;
+      border: 2px dashed var(--line); background: rgba(255,255,255,.72);
+      font-size: 13px; color: var(--muted);
     }
-
-    /* Section title */
-    .section-title {
+    .layout {
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr) 320px;
+      gap: 18px;
+      align-items: start;
+    }
+    .panel {
+      background: var(--card);
+      border: 3px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 22px;
+      font-weight: 900;
       display: flex; align-items: center; gap: 8px;
-      font-size: 20px; font-weight: 900; margin: 22px 0 12px;
     }
-    .section-title .dot {
-      width: 10px; height: 10px; border-radius: 50%; background: var(--red); border: 2px solid var(--ink);
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--red); border: 2px solid var(--line); }
+    .week-list { display: grid; gap: 10px; }
+    .week-item {
+      border: 2px solid var(--line); border-radius: 18px;
+      background: #fff; padding: 14px;
     }
-
-    /* Week tabs */
-    .tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px;
-      scrollbar-width: none;
+    .week-item.active { background: var(--bg-soft); }
+    .week-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .week-top strong { font-size: 15px; }
+    .week-tag {
+      padding: 4px 10px; border-radius: 999px; border: 2px solid var(--line);
+      font-size: 12px; font-weight: 800; background: var(--red); color: #fff;
     }
-    .tabs::-webkit-scrollbar { display: none; }
-    .tab {
-      flex: 0 0 auto; padding: 8px 14px; border-radius: 999px;
-      border: 2px solid var(--ink); background: rgba(255,255,255,0.6);
-      font-weight: 800; font-size: 13px; cursor: pointer; white-space: nowrap;
-      transition: transform .08s, box-shadow .08s;
+    .week-desc { margin-top: 8px; font-size: 13px; color: var(--muted); }
+    .day-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 14px; }
+    .day-pill {
+      text-align: center; padding: 10px 8px; border-radius: 14px;
+      border: 2px solid var(--line); background: var(--bg-soft); font-weight: 800; font-size: 13px;
     }
-    .tab:hover { transform: translateY(-2px); }
-    .tab.active { background: var(--card); box-shadow: 3px 3px 0 var(--ink); }
-
-    /* Day tabs */
-    .day-tabs { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
-    .day-tab {
-      text-align: center; padding: 10px 4px; border-radius: 14px;
-      border: 2px solid var(--ink); background: rgba(255,255,255,0.6);
-      font-weight: 800; font-size: 12px; cursor: pointer;
-    }
-    .day-tab .dow { font-size: 11px; color: var(--muted); font-weight: 600; }
-    .day-tab.active { background: var(--card); box-shadow: 3px 3px 0 var(--ink); }
-
-    /* Focus card */
-    .focus-card {
-      background: var(--card); border: 3px solid var(--ink); border-radius: 20px;
-      padding: 16px; margin: 16px 0;
-      box-shadow: 4px 4px 0 var(--ink);
-    }
-    .focus-card h2 { margin: 0 0 6px; font-size: 18px; }
-    .focus-card p { margin: 0; color: var(--muted); font-size: 14px; }
-
-    /* Progress */
-    .progress-wrap {
-      display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
-    }
-    .progress-bar {
-      flex: 1; height: 14px; background: #fff; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden;
-    }
-    .progress-fill { height: 100%; background: var(--teal); width: 0%; transition: width .3s; }
-    .points { font-weight: 900; font-size: 16px; white-space: nowrap; }
-
-    /* Task cards */
+    .day-pill.active { background: var(--red); color: #fff; }
     .task-card {
-      background: var(--card); border: 3px solid var(--ink); border-radius: 18px;
-      padding: 14px; margin-bottom: 12px;
-      box-shadow: 4px 4px 0 var(--ink);
-      display: flex; align-items: flex-start; gap: 12px;
+      border: 3px solid var(--line); border-radius: 24px; padding: 16px; background: #fff;
+      box-shadow: 0 5px 0 var(--line); margin-bottom: 14px;
     }
-    .task-icon {
-      width: 44px; height: 44px; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 22px; border: 2px solid var(--ink); flex-shrink: 0;
+    .task-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+    .subject {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; border: 2px solid var(--line);
+      font-size: 12px; font-weight: 900;
     }
-    .task-body { flex: 1; }
-    .task-title { font-weight: 900; font-size: 15px; margin-bottom: 3px; }
-    .task-desc { font-size: 13px; color: var(--muted); }
-    .task-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .subject.chinese { background: #ffe3e3; }
+    .subject.math { background: #dff5ff; }
+    .subject.english { background: #e7dcff; }
+    .subject.habit { background: #def8e8; }
+    .task-title { margin: 8px 0 6px; font-size: 21px; font-weight: 900; }
+    .task-meta { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .block {
+      background: var(--bg-soft); border: 2px solid var(--line); border-radius: 18px;
+      padding: 12px; margin-bottom: 10px;
+    }
+    .block-title { font-size: 13px; font-weight: 900; margin-bottom: 8px; }
+    .list { margin: 0; padding-left: 18px; font-size: 14px; }
+    .list li + li { margin-top: 6px; }
+    .check-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
     .check-btn {
-      width: 34px; height: 34px; border-radius: 10px;
-      border: 3px solid var(--ink); background: #fff;
+      flex: 1 1 180px; min-height: 46px; border-radius: 16px; border: 3px solid var(--line);
+      background: var(--green); color: #fff; font-size: 15px; font-weight: 900;
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; font-size: 18px; flex-shrink: 0;
-      transition: transform .08s;
+      box-shadow: 0 4px 0 var(--line);
     }
-    .check-btn:hover { transform: scale(1.08); }
-    .check-btn.checked { background: var(--green); color: #fff; }
-
-    /* Achievements */
-    .achievements { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .achieve-card {
-      position: relative; background: var(--card); border: 3px solid var(--ink); border-radius: 16px;
-      padding: 12px; box-shadow: 3px 3px 0 var(--ink);
-      opacity: 1;
+    .side-stack { display: grid; gap: 14px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .metric {
+      background: var(--bg-soft); border: 2px solid var(--line); border-radius: 18px; padding: 14px;
     }
-    .achieve-card.locked { background: #F0F0F0; box-shadow: none; opacity: .7; }
-    .achieve-icon {
-      width: 42px; height: 42px; border-radius: 12px; border: 2px solid var(--ink);
-      display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 8px;
+    .metric .label { font-size: 12px; color: var(--muted); font-weight: 800; margin-bottom: 6px; }
+    .metric .num { font-size: 26px; font-weight: 900; }
+    .timeline { display: grid; gap: 10px; }
+    .timeline-item {
+      display: grid; grid-template-columns: 66px 1fr; gap: 10px;
+      padding: 10px 0; border-bottom: 1px dashed rgba(44,62,80,.28);
     }
-    .achieve-name { font-weight: 900; font-size: 14px; margin-bottom: 3px; }
-    .achieve-desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
-    .achieve-pts { font-size: 12px; font-weight: 900; color: var(--red); }
-    .lock { position: absolute; top: 8px; right: 8px; font-size: 16px; }
-    .checkmark {
-      position: absolute; top: 8px; right: 8px; width: 20px; height: 20px; border-radius: 50%;
-      background: var(--red); color: #fff; border: 2px solid var(--ink);
-      display: flex; align-items: center; justify-content: center; font-size: 12px;
+    .timeline-item:last-child { border-bottom: 0; }
+    .time { font-weight: 900; font-size: 13px; }
+    .event strong { display: block; font-size: 14px; margin-bottom: 3px; }
+    .event span { color: var(--muted); font-size: 13px; }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 20px;
     }
-
-    footer {
-      text-align: center; padding: 30px 16px 40px; color: var(--muted); font-size: 12px;
+    .preview-list { display: grid; gap: 10px; }
+    .preview-item {
+      background: var(--bg-soft); border: 2px solid var(--line); border-radius: 18px; padding: 12px;
     }
-    footer a { color: var(--ink); font-weight: 700; }
+    .preview-item strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .preview-item span { color: var(--muted); font-size: 13px; }
+    .bars { display: grid; gap: 10px; margin-top: 10px; }
+    .bar-row { display: grid; grid-template-columns: 60px 1fr 42px; align-items: center; gap: 10px; font-size: 13px; }
+    .bar-track { height: 12px; border-radius: 999px; border: 2px solid var(--line); background: #fff; overflow: hidden; }
+    .bar-fill { height: 100%; background: var(--red); }
+    .footer {
+      margin-top: 24px; text-align: center; color: var(--muted); font-size: 13px;
+    }
+    @media (max-width: 1060px) {
+      .hero { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: 1fr; }
+      .hero-side { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .page { padding-inline: 12px; }
+      .hero { padding: 16px; border-radius: 22px; }
+      .hero-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .panel { padding: 14px; border-radius: 20px; }
+      .day-bar { grid-template-columns: repeat(5, minmax(56px, 1fr)); overflow-x: auto; }
+      h1 { font-size: 32px; }
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-icon">☀️</div>
-        <div class="brand-title">快乐暑期</div>
-      </div>
-      <div class="header-right">
-        <div class="streak">🔥 <span id="streak">5</span>天</div>
-        <div class="avatar">🧒</div>
-      </div>
-    </div>
-  </header>
-
-  <div class="container">
-    <div class="notice">这是一个静态 Demo 页面，数据只保存在当前页面中，刷新后会恢复初始样例。</div>
-
-    <div class="section-title"><div class="dot"></div>选择周次</div>
-    <div class="tabs" id="weekTabs"></div>
-
-    <div class="day-tabs" id="dayTabs"></div>
-
-    <div class="focus-card" id="focusCard">
-      <h2 id="weekTitle">第 1 周 · 收心与摸底</h2>
-      <p id="weekFocus">找回学习节奏，完成语数英基础摸底。</p>
-    </div>
-
-    <div class="progress-wrap">
-      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
-      <div class="points">🏆 <span id="totalPoints">0</span> 分</div>
-    </div>
-
-    <div class="section-title"><div class="dot"></div>今日任务</div>
-    <div id="taskList"></div>
-
-    <div class="section-title"><div class="dot"></div>成就徽章</div>
-    <div class="achievements" id="achievements"></div>
-  </div>
-
-  <footer>
-    四升五暑期学习 · 静态 Demo · <a href="https://github.com">GitHub 开源项目</a><br>
-    完整版支持本地 SQLite、每日打卡、成就解锁和家长配置。
-  </footer>
-
-  <script>
-    const studyPlan = [
-      { week: 1, title: '第 1 周 · 收心与摸底', focus: '找回学习节奏，完成语数英基础摸底。' },
-      { week: 2, title: '第 2 周 · 阅读与表达', focus: '加强语文阅读理解与书面表达能力。' },
-      { week: 3, title: '第 3 周 · 计算与应用', focus: '强化数学计算与应用题分析。' },
-      { week: 4, title: '第 4 周 · 期中复盘周', focus: '前 3 周内容回顾，查漏补缺。' },
-      { week: 5, title: '第 5 周 · 提升与拓展', focus: '在基础稳住后做适度拔高。' },
-      { week: 6, title: '第 6 周 · 开学衔接', focus: '做好五年级开学前衔接与自信建立。' },
-    ];
-
-    const dailyTasks = [
-      { id: 'morning', title: '晨读积累', desc: '朗读古诗、课文或英语短文 15 分钟，培养语感与专注。', icon: '🌅', color: '#FF6B6B', points: 10, time: '08:30 - 08:50' },
-      { id: 'chinese', title: '语文学习', desc: '按每周计划完成字词、阅读理解、作文或表达训练。', icon: '📖', color: '#FF8A65', points: 15, time: '09:00 - 10:00' },
-      { id: 'math', title: '数学训练', desc: '完成口算、计算、应用题与预习内容，重点巩固四升五衔接知识。', icon: '🔢', color: '#45B7D1', points: 15, time: '10:15 - 11:15' },
-      { id: 'english', title: '英语听读', desc: '完成单词积累、跟读、听力和基础句型训练。', icon: '🎧', color: '#9B59B6', points: 15, time: '14:00 - 14:40' },
-      { id: 'sport', title: '运动时间', desc: '跳绳、跑步、球类或户外活动 1 小时，增强体能。', icon: '🏃', color: '#2ECC71', points: 10, time: '16:00 - 17:00' },
-      { id: 'reading', title: '阅读与整理', desc: '课外阅读 20 分钟，并整理错题、摘抄或第二天任务。', icon: '📚', color: '#4ECDC4', points: 10, time: '19:30 - 20:10' },
-    ];
-
-    const achievements = [
-      { code: 'early_bird', name: '早起鸟', desc: '连续3天在8:30前完成晨读签到', icon: '🌅', color: '#FF6B6B', points: 50, unlocked: true },
-      { code: 'math_genius', name: '数学小天才', desc: '连续5天完成数学任务', icon: '🔢', color: '#45B7D1', points: 100, unlocked: true },
-      { code: 'reading_star', name: '阅读之星', desc: '累计阅读时长达到20小时', icon: '📚', color: '#4ECDC4', points: 150, unlocked: false },
-      { code: 'household_helper', name: '家务能手', desc: '累计完成家务签到10次', icon: '⭐', color: '#FFE066', points: 80, unlocked: false },
-      { code: 'english_master', name: '英语达人', desc: '连续7天完成英语学习任务', icon: '🎧', color: '#9B59B6', points: 120, unlocked: false },
-      { code: 'sport_champion', name: '运动健将', desc: '累计完成运动签到15次', icon: '🏃', color: '#2ECC71', points: 100, unlocked: false },
-      { code: 'perfect_week', name: '完美一周', desc: '连续7天完成所有任务签到', icon: '🏆', color: '#FF6B6B', points: 200, unlocked: false },
-      { code: 'first_step', name: '第一步', desc: '完成第一次签到', icon: '✅', color: '#4ECDC4', points: 10, unlocked: true },
-    ];
-
-    let currentWeek = 1;
-    let currentDay = 1;
-    const checked = new Set([
-      '1-1-morning', '1-1-chinese', '2-1-math', '1-2-sport', '1-3-reading'
-    ]);
-
-    function renderWeekTabs() {
-      const el = document.getElementById('weekTabs');
-      el.innerHTML = studyPlan.map(w => `
-        <button class="tab ${w.week === currentWeek ? 'active' : ''}" data-week="${w.week}">${w.title.split(' · ')[0]}</button>
-      `).join('');
-      el.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentWeek = parseInt(btn.dataset.week, 10);
-          render();
-        });
-      });
-    }
-
-    function renderDayTabs() {
-      const el = document.getElementById('dayTabs');
-      const labels = ['一','二','三','四','五','六','日'];
-      el.innerHTML = labels.map((label, i) => {
-        const day = i + 1;
-        const active = day === currentDay ? 'active' : '';
-        return `<div class="day-tab ${active}" data-day="${day}"><div class="dow">周${label}</div><div>第${day}天</div></div>`;
-      }).join('');
-      el.querySelectorAll('.day-tab').forEach(tab => {
-        tab.addEventListener('click', () => {
-          currentDay = parseInt(tab.dataset.day, 10);
-          render();
-        });
-      });
-    }
-
-    function renderFocus() {
-      const plan = studyPlan.find(w => w.week === currentWeek);
-      document.getElementById('weekTitle').textContent = plan.title;
-      document.getElementById('weekFocus').textContent = plan.focus;
-    }
-
-    function renderTasks() {
-      const el = document.getElementById('taskList');
-      let points = 0;
-      let completed = 0;
-      el.innerHTML = dailyTasks.map(t => {
-        const key = `${currentWeek}-${currentDay}-${t.id}`;
-        const isChecked = checked.has(key);
-        if (isChecked) { points += t.points; completed += 1; }
-        return `
-          <div class="task-card">
-            <div class="task-icon" style="background:${t.color}20">${t.icon}</div>
-            <div class="task-body">
-              <div class="task-title">${t.title}</div>
-              <div class="task-desc">${t.desc}</div>
-              <div class="task-meta">⏰ ${t.time} · +${t.points} 分</div>
-            </div>
-            <button class="check-btn ${isChecked ? 'checked' : ''}" data-key="${key}">
-              ${isChecked ? '✓' : ''}
-            </button>
+  <div class="page">
+    <section class="hero">
+      <div>
+        <div class="brand-row">
+          <div class="brand-icon">暑</div>
+          <div>
+            <div class="eyebrow">GitHub Pages 静态 Demo</div>
           </div>
-        `;
-      }).join('');
-
-      el.querySelectorAll('.check-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const key = btn.dataset.key;
-          if (checked.has(key)) checked.delete(key); else checked.add(key);
-          render();
-        });
-      });
-
-      const total = dailyTasks.length;
-      document.getElementById('progressFill').style.width = `${(completed / total) * 100}%`;
-      document.getElementById('totalPoints').textContent = points;
-    }
-
-    function renderAchievements() {
-      const el = document.getElementById('achievements');
-      const unlockedCount = achievements.filter(a => a.unlocked).length;
-      el.innerHTML = achievements.map(a => `
-        <div class="achieve-card ${a.unlocked ? '' : 'locked'}">
-          <div class="achieve-icon" style="background:${a.color}${a.unlocked ? '' : '40'}">${a.icon}</div>
-          <div class="achieve-name">${a.name}</div>
-          <div class="achieve-desc">${a.desc}</div>
-          <div class="achieve-pts">+${a.points} 分</div>
-          ${a.unlocked ? '<div class="checkmark">✓</div>' : '<div class="lock">🔒</div>'}
         </div>
-      `).join('');
-    }
+        <h1>四升五暑期学习</h1>
+        <p class="lead">
+          这是主项目的静态展示版，保留了同一套品牌气质、同一套学习内容骨架和同一套家庭使用场景。
+          它不包含数据库和真实打卡写入，但足够展示“计划 → 执行 → 打卡 → 复盘”的产品感觉。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../README.md">查看项目说明</a>
+          <a class="btn btn-secondary" href="../README-release.md">查看分发说明</a>
+        </div>
+      </div>
+      <div class="hero-side">
+        <div class="mini-card">
+          <div class="kicker">学习周期</div>
+          <div class="value">6 周</div>
+          <div class="desc">覆盖暑期衔接，节奏轻但不断档。</div>
+        </div>
+        <div class="mini-card">
+          <div class="kicker">每日结构</div>
+          <div class="value">4 类</div>
+          <div class="desc">语文、数学、英语、习惯形成闭环。</div>
+        </div>
+        <div class="mini-card">
+          <div class="kicker">目标用户</div>
+          <div class="value">家庭</div>
+          <div class="desc">小朋友自主打卡，家长轻复盘。</div>
+        </div>
+        <div class="mini-card">
+          <div class="kicker">正式形态</div>
+          <div class="value">桌面壳</div>
+          <div class="desc">正式版支持本地 SQLite 与退出即停服。</div>
+        </div>
+      </div>
+    </section>
 
-    function render() {
-      renderWeekTabs();
-      renderDayTabs();
-      renderFocus();
-      renderTasks();
-      renderAchievements();
-    }
+    <div class="notice">
+      当前页面是纯静态 Demo：不连数据库、不记录真实打卡、不包含完整家长配置和复盘图表。它的职责是展示主项目的界面语言与产品结构，而不是替代正式桌面版。
+    </div>
 
-    render();
-  </script>
+    <section class="layout">
+      <aside class="panel">
+        <h2><span class="dot"></span>6 周计划</h2>
+        <div class="week-list">
+          <div class="week-item active">
+            <div class="week-top">
+              <strong>第 1 周 · 找回节奏</strong>
+              <span class="week-tag">当前</span>
+            </div>
+            <div class="week-desc">语文回到朗读和表达，数学先热身，英语先开口，习惯先稳作息。</div>
+          </div>
+          <div class="week-item">
+            <div class="week-top">
+              <strong>第 2 周 · 巩固基础</strong>
+              <span class="week-tag" style="background:#45b7d1">预告</span>
+            </div>
+            <div class="week-desc">开始增加小练习与错因观察，让孩子感到“会做”而不是“被追着做”。</div>
+          </div>
+          <div class="week-item">
+            <div class="week-top">
+              <strong>第 3 周 · 强化表达</strong>
+              <span class="week-tag" style="background:#9b59b6">预告</span>
+            </div>
+            <div class="week-desc">加入阅读表达、日记和口头复述，开始拉开与机械打卡工具的差距。</div>
+          </div>
+          <div class="week-item">
+            <div class="week-top">
+              <strong>第 4-6 周 · 稳步衔接</strong>
+              <span class="week-tag" style="background:#2ecc71">持续</span>
+            </div>
+            <div class="week-desc">逐步加入综合练习、复盘提醒和家长可配置的节奏调整。</div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="panel">
+        <h2><span class="dot"></span>今日学习任务</h2>
+        <div class="day-bar">
+          <div class="day-pill active">周一</div>
+          <div class="day-pill">周二</div>
+          <div class="day-pill">周三</div>
+          <div class="day-pill">周四</div>
+          <div class="day-pill">周五</div>
+        </div>
+
+        <article class="task-card">
+          <div class="task-head">
+            <div>
+              <div class="subject chinese">语文</div>
+              <div class="task-title">古诗朗读 + 画面概括</div>
+              <div class="task-meta">预计 15-20 分钟 · 目标：读顺、读懂、能说出意思</div>
+            </div>
+            <div class="week-tag">+10 分</div>
+          </div>
+          <div class="block">
+            <div class="block-title">学习材料</div>
+            <ul class="list">
+              <li>古诗正文与重点词语提示卡</li>
+              <li>“这首诗写了谁、在哪、看到了什么”的答题支架</li>
+              <li>一句话复述模板，降低孩子开口门槛</li>
+            </ul>
+          </div>
+          <div class="block">
+            <div class="block-title">执行步骤</div>
+            <ul class="list">
+              <li>先完整朗读 2 遍，圈出不会读的字。</li>
+              <li>对照提示卡理解重点词语，再读 1 遍。</li>
+              <li>用“我看到……”说一句画面概括。</li>
+            </ul>
+          </div>
+          <div class="check-row">
+            <div class="check-btn">完成打卡 · +10 分</div>
+          </div>
+        </article>
+
+        <article class="task-card">
+          <div class="task-head">
+            <div>
+              <div class="subject math">数学</div>
+              <div class="task-title">口算热身 + 面积小练习</div>
+              <div class="task-meta">预计 20 分钟 · 目标：热启动运算与单位感</div>
+            </div>
+            <div class="week-tag" style="background:#45b7d1">+12 分</div>
+          </div>
+          <div class="block">
+            <div class="block-title">样例内容</div>
+            <ul class="list">
+              <li>8 道口算热身，难度逐步上升。</li>
+              <li>2 道面积单位换算题，带核对答案。</li>
+              <li>1 条“容易看错边长”的提醒卡。</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="task-card" style="margin-bottom:0">
+          <div class="task-head">
+            <div>
+              <div class="subject english">英语</div>
+              <div class="task-title">跟读对话 + 句型替换</div>
+              <div class="task-meta">预计 15 分钟 · 目标：开口、模仿、替换表达</div>
+            </div>
+            <div class="week-tag" style="background:#9b59b6">+10 分</div>
+          </div>
+          <div class="block">
+            <div class="block-title">样例内容</div>
+            <ul class="list">
+              <li>Hello / My name is ... / I like ... 基础对话卡</li>
+              <li>替换练习：把 food、sport、color 替换进去复说</li>
+              <li>小朋友可直接照着读，不用跳去查书</li>
+            </ul>
+          </div>
+        </article>
+      </main>
+
+      <aside class="side-stack">
+        <section class="panel">
+          <h2><span class="dot"></span>今日进度</h2>
+          <div class="metric-grid">
+            <div class="metric">
+              <div class="label">完成任务</div>
+              <div class="num">3 / 6</div>
+            </div>
+            <div class="metric">
+              <div class="label">今日积分</div>
+              <div class="num">32</div>
+            </div>
+            <div class="metric">
+              <div class="label">连续打卡</div>
+              <div class="num">7 天</div>
+            </div>
+            <div class="metric">
+              <div class="label">家长提醒</div>
+              <div class="num">1 条</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2><span class="dot"></span>今日作息</h2>
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="time">08:30</div>
+              <div class="event"><strong>晨读热身</strong><span>古诗、英文跟读二选一，先把状态拉起来。</span></div>
+            </div>
+            <div class="timeline-item">
+              <div class="time">09:00</div>
+              <div class="event"><strong>数学训练</strong><span>先口算，再做 1 组短练习，时间控制更重要。</span></div>
+            </div>
+            <div class="timeline-item">
+              <div class="time">15:30</div>
+              <div class="event"><strong>英语开口</strong><span>围绕当天句型做替换说，不追求写太多。</span></div>
+            </div>
+            <div class="timeline-item">
+              <div class="time">19:30</div>
+              <div class="event"><strong>复盘整理</strong><span>孩子说一句今天最会的，家长只做轻提示。</span></div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </section>
+
+    <section class="preview-grid">
+      <div class="panel">
+        <h2><span class="dot"></span>家长配置预览</h2>
+        <div class="preview-list">
+          <div class="preview-item">
+            <strong>晨读任务 · 已开启</strong>
+            <span>07:50 - 08:10，积分 8 分。适合先热身，不把难任务堆在最前面。</span>
+          </div>
+          <div class="preview-item">
+            <strong>数学训练 · 已开启</strong>
+            <span>09:00 - 09:25，积分 12 分。优先口算热身 + 1 组短练习。</span>
+          </div>
+          <div class="preview-item">
+            <strong>晚间复盘 · 家长轻提示</strong>
+            <span>19:30 - 19:45，不加大作业量，只问“今天最会的是哪一项”。</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span class="dot"></span>复盘页预览</h2>
+        <div class="bars">
+          <div class="bar-row">
+            <strong>语文</strong>
+            <div class="bar-track"><div class="bar-fill" style="width:88%"></div></div>
+            <span>88%</span>
+          </div>
+          <div class="bar-row">
+            <strong>数学</strong>
+            <div class="bar-track"><div class="bar-fill" style="width:76%; background:#45b7d1"></div></div>
+            <span>76%</span>
+          </div>
+          <div class="bar-row">
+            <strong>英语</strong>
+            <div class="bar-track"><div class="bar-fill" style="width:81%; background:#9b59b6"></div></div>
+            <span>81%</span>
+          </div>
+          <div class="bar-row">
+            <strong>习惯</strong>
+            <div class="bar-track"><div class="bar-fill" style="width:92%; background:#2ecc71"></div></div>
+            <span>92%</span>
+          </div>
+        </div>
+        <div class="notice" style="margin:14px 0 0; text-align:left;">
+          最近 7 天：完成 24 次任务，累计 216 分。当前静态 Demo 只展示复盘感受，不连接真实历史数据。
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">
+      四升五暑期学习 · 静态 Demo ｜ 正式版支持本地 SQLite、家长配置、打卡历史与桌面分发
+    </div>
+  </div>
 </body>
 </html>

@@ -3,7 +3,9 @@
 > 一个面向小学四年级升五年级暑期的家庭本地学习打卡工具。
 > 默认免登录、单用户、数据保存在本地，适合小朋友每天自主打卡与家长复盘。
 
-[![Demo](https://img.shields.io/badge/Demo-GitHub%20Pages-yellow?logo=github)](https://你的用户名.github.io/study-desktop/)
+[![Demo](https://img.shields.io/badge/Demo-GitHub%20Pages-yellow?logo=github)](./docs/)
+
+![四升五暑期学习首页预览](./docs/github-homepage-preview.png)
 
 ---
 
@@ -22,9 +24,9 @@
 
 项目内置了一个纯静态 Demo 页面（无后端、无数据库），展示 6 周学习计划和样例数据：
 
-👉 **[点击预览 Demo](https://你的用户名.github.io/study-desktop/)**
+👉 **[点击查看 docs 目录中的静态 Demo](./docs/)**
 
-> 启用方式：在 GitHub 仓库 Settings → Pages → Build and deployment 中选择 **Deploy from a branch**，分支选 `master`（或 `main`），文件夹选 `/docs`，保存后即可访问。
+> 发布到 GitHub Pages 前，请把仓库实际 Pages 地址补成真实链接；当前仓库内默认先指向本地 `docs/` 目录，避免 README 长期保留占位 URL。
 
 ## 🖼️ 功能一览
 
@@ -62,7 +64,8 @@
 ├── src/                 # React 前端源码
 ├── tools/               # 开发辅助脚本
 ├── README.md            # 本文件
-└── DISTRIBUTION.md      # 桌面分发说明
+├── DISTRIBUTION.md      # 桌面分发原理说明
+└── README-release.md    # 分发、打包与交付说明
 ```
 
 ## 🖥️ 本地开发
@@ -131,7 +134,8 @@ pnpm dev
 
 桌面分发完全是为了「让小朋友不用安装 Node.js、不用懂命令行、双击图标就能打卡」。详细说明请见：
 
-👉 **[DISTRIBUTION.md](./DISTRIBUTION.md)**
+👉 **[README-release.md](./README-release.md)**  
+补充原理说明见：**[DISTRIBUTION.md](./DISTRIBUTION.md)**
 
 构建命令：
 
