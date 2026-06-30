@@ -1,6 +1,7 @@
 import { useAuth } from '@/hooks/useAuth'
 import { Flame } from 'lucide-react'
 import { trpc } from '@/lib/trpc'
+import ExitButton from '@/components/ExitButton'
 
 export default function Header() {
   const { user } = useAuth()
@@ -28,6 +29,9 @@ export default function Header() {
               <span className="text-sm font-bold">{consecutive ?? 0}天</span>
             </div>
           )}
+
+          {/* Exit */}
+          <ExitButton />
 
           {/* Avatar */}
           {user?.avatar ? (
