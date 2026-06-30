@@ -26,7 +26,7 @@
 
 👉 **[点击预览在线 Demo](https://wjt0321.github.io/study-desktop/)**
 
-> 仓库内也保留了一份静态页面源码：[`docs/index.html`](./docs/index.html)。若 GitHub Pages 刚启用，可能需要几分钟完成部署；在此之前可先直接查看 `docs/` 目录内容。
+> 仓库内也保留了一份静态页面源码：[`docs/index.html`](./docs/index.html)。如果点开仍是 GitHub 的 404 提示，通常说明 GitHub Pages 正在首次构建或部署尚未完成，稍等几分钟再刷新即可；在此之前可先直接查看 `docs/` 目录内容。
 
 ## 🖼️ 功能一览
 
