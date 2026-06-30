@@ -2,6 +2,9 @@ import { app, BrowserWindow, dialog } from 'electron'
 import path from 'path'
 import { fileURLToPath, pathToFileURL } from 'url'
 import fs from 'fs'
+import { serve } from '@hono/node-server'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const earlyLogPath = app.isPackaged
   ? path.join(path.dirname(process.execPath), '..', 'electron-main.log')
@@ -30,22 +33,27 @@ process.on('unhandledRejection', (reason) => {
 
 writeEarlyLog('[bootstrap] electron main loaded')
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const isDev = !app.isPackaged
-
 const gotSingleInstanceLock = app.requestSingleInstanceLock()
 if (!gotSingleInstanceLock) {
   writeEarlyLog('[bootstrap] second instance detected, quitting')
   app.quit()
 }
 
-const DEFAULT_PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000
+const isDev = !app.isPackaged
 
 let mainWindow = null
-let serverHandle = null
+let server = null
+let serverPort = 3000
 let isQuitting = false
-let serverPort = DEFAULT_PORT
 let logFilePath = earlyLogPath
+
+function getProjectRoot() {
+  if (app.isPackaged) {
+    return path.join(process.resourcesPath, 'app.asar')
+  }
+  // electron/main.js lives in project-root/electron/
+  return path.join(__dirname, '..')
+}
 
 function getDataDir() {
   const dataDir = path.join(app.getPath('userData'), 'data')
@@ -73,161 +81,6 @@ function logMessage(...parts) {
   console.log(...parts)
 }
 
-function getServerEnv() {
-  return {
-    ...process.env,
-    NODE_ENV: 'production',
-    LOCAL_MODE: 'true',
-    DATABASE_URL: getDbPath(),
-    PORT: String(serverPort),
-  }
-}
-
-function getPingUrl() {
-  return `http://localhost:${serverPort}/api/trpc/ping`
-}
-
-function getAppUrl() {
-  return `http://localhost:${serverPort}`
-}
-
-function getProjectRoot() {
-  if (app.isPackaged) {
-    return path.join(process.resourcesPath, 'app.asar')
-  }
-  // electron/main.js lives in project-root/electron/
-  return path.join(__dirname, '..')
-}
-
-async function startServer() {
-  if (serverHandle) {
-    logMessage('[electron] server already running')
-    return
-  }
-
-  const serverPath = path.join(getProjectRoot(), 'dist', 'boot.js')
-  logMessage('[electron] startServer serverPath=', serverPath)
-  if (!fs.existsSync(serverPath)) {
-    const error = `Server bundle not found: ${serverPath}`
-    dialog.showErrorBox('启动失败', error)
-    throw new Error(error)
-  }
-
-  const moduleUrl = pathToFileURL(serverPath).href
-  const bootModule = await import(moduleUrl)
-  const honoApp = bootModule.default
-  if (!honoApp?.fetch) {
-    throw new Error('Invalid server module: default export is not a Hono app')
-  }
-
-  const { serve } = await import('@hono/node-server')
-  const { serveStatic } = await import('@hono/node-server/serve-static')
-  const staticRoot = path.join(getProjectRoot(), 'dist', 'public')
-  const indexPath = path.join(staticRoot, 'index.html')
-  logMessage('[electron] staticRoot=', staticRoot)
-  logMessage('[electron] indexPath=', indexPath)
-
-  if (!fs.existsSync(staticRoot)) {
-    const error = `static root not found: ${staticRoot}`
-    dialog.showErrorBox('启动失败', error)
-    throw new Error(error)
-  }
-
-  if (!fs.existsSync(indexPath)) {
-    const error = `index.html not found: ${indexPath}`
-    dialog.showErrorBox('启动失败', error)
-    throw new Error(error)
-  }
-
-  honoApp.get('/', (c) => {
-    const content = fs.readFileSync(indexPath, 'utf-8')
-    return c.html(content)
-  })
-
-  honoApp.use('*', serveStatic({ root: staticRoot }))
-
-  honoApp.notFound((c) => {
-    const accept = c.req.header('accept') ?? ''
-    if (!accept.includes('text/html')) {
-      return c.json({ error: 'Not Found' }, 404)
-    }
-    const content = fs.readFileSync(indexPath, 'utf-8')
-    return c.html(content)
-  })
-
-  for (let port = DEFAULT_PORT; port < DEFAULT_PORT + 20; port += 1) {
-    const originalEnv = { ...process.env }
-    serverPort = port
-    Object.assign(process.env, getServerEnv())
-
-    try {
-      serverHandle = serve({ fetch: honoApp.fetch, port: serverPort }, (info) => {
-        logMessage(`[electron] embedded server running on http://localhost:${info.port}/`)
-      })
-      logMessage('[electron] serve() returned handle on port', serverPort)
-      return
-    } catch (error) {
-      process.env = originalEnv
-      if (error && error.code === 'EADDRINUSE') {
-        logMessage(`[electron] port ${port} is busy, trying next port`)
-        continue
-      }
-      logMessage('[electron] startServer failed with error', error)
-      throw error
-    } finally {
-      if (!serverHandle) {
-        process.env = originalEnv
-      }
-    }
-  }
-
-  throw new Error(`No available port found between ${DEFAULT_PORT} and ${DEFAULT_PORT + 19}`)
-}
-
-async function waitForServer(timeoutMs = 30000) {
-  const start = Date.now()
-  while (Date.now() - start < timeoutMs) {
-    try {
-      const res = await fetch(getPingUrl(), { signal: AbortSignal.timeout(1000) })
-      if (res.ok) {
-        logMessage('[electron] server ready on', getPingUrl())
-        return
-      }
-    } catch {
-      // not ready yet
-    }
-    await new Promise((resolve) => setTimeout(resolve, 500))
-  }
-  throw new Error(`Server did not become ready within ${timeoutMs}ms`)
-}
-
-function stopServer() {
-  return new Promise((resolve) => {
-    if (!serverHandle) {
-      resolve()
-      return
-    }
-
-    const handle = serverHandle
-    serverHandle = null
-
-    try {
-      handle.close?.(() => resolve())
-      setTimeout(resolve, 2000)
-    } catch {
-      resolve()
-    }
-  })
-}
-
-async function quitGracefully() {
-  if (isQuitting) return
-  isQuitting = true
-  logMessage('[electron] quitting gracefully...')
-  await stopServer()
-  app.quit()
-}
-
 function getIconPath() {
   const root = getProjectRoot()
   if (process.platform === 'win32') {
@@ -239,8 +92,107 @@ function getIconPath() {
   return undefined
 }
 
+async function startServer() {
+  const serverPath = path.join(getProjectRoot(), 'dist', 'boot.js')
+  logMessage('[electron] server bundle path=', serverPath)
+
+  if (!fs.existsSync(serverPath)) {
+    const error = `后端服务文件不存在：${serverPath}\n请先执行 pnpm build`
+    dialog.showErrorBox('启动失败', error)
+    throw new Error(error)
+  }
+
+  // Set production env BEFORE importing the server bundle so env.ts picks it up.
+  process.env.NODE_ENV = 'production'
+  process.env.LOCAL_MODE = 'true'
+  process.env.DATABASE_URL = getDbPath()
+
+  const bootModule = await import(pathToFileURL(serverPath).href)
+  const bootApp = bootModule.default
+  const { findAvailablePort, serveStaticFiles, registerShutdown } = bootModule
+
+  if (!bootApp?.fetch) {
+    throw new Error('Invalid server module: default export is not a Hono app')
+  }
+
+  const staticRoot = path.join(getProjectRoot(), 'dist', 'public')
+  if (!fs.existsSync(staticRoot)) {
+    const error = `静态资源目录不存在：${staticRoot}`
+    dialog.showErrorBox('启动失败', error)
+    throw new Error(error)
+  }
+  serveStaticFiles(bootApp, staticRoot)
+
+  serverPort = await findAvailablePort(3000)
+  logMessage('[electron] chosen port', serverPort)
+
+  await new Promise((resolve, reject) => {
+    let resolved = false
+    server = serve(
+      { fetch: bootApp.fetch, port: serverPort, hostname: '127.0.0.1' },
+      (info) => {
+        if (!resolved) {
+          resolved = true
+          logMessage(`[electron] server running on http://localhost:${info.port}/`)
+          resolve()
+        }
+      },
+    )
+    server.once('error', (error) => {
+      if (!resolved) {
+        resolved = true
+        reject(error)
+      }
+    })
+  })
+
+  registerShutdown?.(() => {
+    if (isQuitting) return
+    isQuitting = true
+    logMessage('[electron] shutdown requested from renderer')
+    stopServer().then(() => app.quit())
+  })
+}
+
+function stopServer() {
+  return new Promise((resolve) => {
+    if (!server) {
+      resolve()
+      return
+    }
+    const handle = server
+    server = null
+    let resolved = false
+    const done = () => {
+      if (!resolved) {
+        resolved = true
+        resolve()
+      }
+    }
+    try {
+      handle.close(done)
+    } catch {
+      done()
+    }
+    setTimeout(done, 2000)
+  })
+}
+
+async function quitGracefully() {
+  if (isQuitting) return
+  isQuitting = true
+  logMessage('[electron] quitting gracefully...')
+  await stopServer()
+  app.quit()
+}
+
+function getAppUrl() {
+  return `http://localhost:${serverPort}`
+}
+
 function createWindow() {
   if (mainWindow) {
+    if (mainWindow.isMinimized()) mainWindow.restore()
     mainWindow.focus()
     return
   }
@@ -252,8 +204,8 @@ function createWindow() {
     minHeight: 600,
     icon: getIconPath(),
     title: '四升五暑期学习',
-    show: true,
-    autoHideMenuBar: false,
+    show: false,
+    autoHideMenuBar: !isDev,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -261,7 +213,7 @@ function createWindow() {
     },
   })
 
-  logMessage('[electron] window-created')
+  logMessage('[electron] window created')
 
   mainWindow.once('ready-to-show', () => {
     logMessage('[electron] ready-to-show')
@@ -269,57 +221,37 @@ function createWindow() {
     mainWindow.focus()
   })
 
+  // Fallback: force show if the renderer is slow to report ready-to-show.
   setTimeout(() => {
-    if (mainWindow && !mainWindow.isDestroyed()) {
-      logMessage('[electron] force-show-timeout')
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isVisible()) {
+      logMessage('[electron] force-show timeout')
       mainWindow.show()
       mainWindow.focus()
     }
   }, 1500)
 
-  mainWindow.webContents.on('did-fail-load', (_event, errorCode, errorDescription, validatedURL) => {
-    const message = `did-fail-load: ${errorCode} ${errorDescription} ${validatedURL}`
-    logMessage('[electron]', message)
-    dialog.showErrorBox('页面加载失败', message)
-  })
+  mainWindow
+    .loadURL(getAppUrl())
+    .then(() => {
+      logMessage('[electron] loadURL success', getAppUrl())
+    })
+    .catch((err) => {
+      logMessage('[electron] loadURL failed', err)
+      dialog.showErrorBox('页面加载失败', String(err.message ?? err))
+    })
+
+  mainWindow.webContents.on(
+    'did-fail-load',
+    (_event, errorCode, errorDescription, validatedURL) => {
+      const message = `did-fail-load: ${errorCode} ${errorDescription} ${validatedURL}`
+      logMessage('[electron]', message)
+      dialog.showErrorBox('页面加载失败', message)
+    },
+  )
 
   mainWindow.webContents.on('render-process-gone', (_event, details) => {
     logMessage('[electron] render-process-gone', details)
     dialog.showErrorBox('页面进程异常退出', JSON.stringify(details))
-  })
-
-  mainWindow.on('show', () => {
-    logMessage('[electron] window show')
-  })
-
-  mainWindow.on('hide', () => {
-    logMessage('[electron] window hide')
-  })
-
-  mainWindow.on('focus', () => {
-    logMessage('[electron] window focus')
-  })
-
-  mainWindow.on('blur', () => {
-    logMessage('[electron] window blur')
-  })
-
-  mainWindow.on('minimize', () => {
-    logMessage('[electron] window minimize')
-  })
-
-  mainWindow.on('restore', () => {
-    logMessage('[electron] window restore')
-  })
-
-  const indexPath = isDev
-    ? path.join(getProjectRoot(), 'dist', 'public', 'index.html')
-    : path.join(getProjectRoot(), 'dist', 'public', 'index.html')
-
-  logMessage('[electron] loading file:', indexPath)
-  mainWindow.loadFile(indexPath).catch((err) => {
-    logMessage('[electron] loadFile failed', err)
-    dialog.showErrorBox('加载失败', String(err.message ?? err))
   })
 
   mainWindow.on('close', async (event) => {
@@ -328,12 +260,12 @@ function createWindow() {
 
     const result = await dialog.showMessageBox(mainWindow, {
       type: 'question',
-      buttons: ['确认关闭', '取消'],
+      buttons: ['退出', '取消'],
       defaultId: 1,
       cancelId: 1,
-      title: '确认关闭',
-      message: '确定要关闭学习助手吗？',
-      detail: '关闭后将同步停止本地服务并保存数据，未保存的进度可能会丢失。',
+      title: '确认退出',
+      message: '确定要退出学习助手吗？',
+      detail: '退出后将停止本地服务并保存数据。',
     })
 
     if (result.response === 0) {
@@ -357,14 +289,14 @@ app.on('second-instance', () => {
 
 app.whenReady().then(async () => {
   try {
-    if (!isDev) {
-      await startServer()
-      await waitForServer()
-    }
+    await startServer()
     createWindow()
   } catch (error) {
     logMessage('[electron] failed to start', error)
-    dialog.showErrorBox('启动失败', error instanceof Error ? error.message : String(error))
+    dialog.showErrorBox(
+      '启动失败',
+      error instanceof Error ? error.message : String(error),
+    )
     app.quit()
   }
 })
@@ -390,3 +322,6 @@ app.on('before-quit', (event) => {
     quitGracefully()
   }
 })
+
+process.on('SIGTERM', quitGracefully)
+process.on('SIGINT', quitGracefully)

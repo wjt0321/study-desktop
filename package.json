@@ -22,6 +22,10 @@
         "to": ".env"
       }
     ],
+    "asarUnpack": [
+      "public/app-icon.ico",
+      "public/app-icon.png"
+    ],
     "win": {
       "icon": "public/app-icon.ico",
       "target": [
@@ -65,7 +69,7 @@
   },
   "scripts": {
     "dev": "tsx tools/dev.ts",
-    "build": "vite build && esbuild api/boot.ts --platform=node --bundle --format=esm --outdir=dist --banner:js=\"import { createRequire } from 'module';const require = createRequire(import.meta.url);\"",
+    "build": "vite build && esbuild api/boot.ts --platform=node --bundle --format=esm --outdir=dist --banner:js=\"import { createRequire } from 'module';import { fileURLToPath } from 'url';import { dirname } from 'path';const require = createRequire(import.meta.url);const __filename=fileURLToPath(import.meta.url);const __dirname=dirname(__filename);\"",
     "dist:local": "pnpm build && python tools/package-local-build.py",
     "lint": "eslint .",
     "preview": "vite preview",
