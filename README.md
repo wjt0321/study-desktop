@@ -1,100 +1,162 @@
-# 四升五暑期学习计划
+# 四升五暑期学习
 
-> 明早继续 Electron 分发前，先读：`01-morning-handoff.md`。当前所有分发产物已被用户删除，桌面壳尚未稳定交付。
+> 一个面向小学四年级升五年级暑期的家庭本地学习打卡工具。
+> 默认免登录、单用户、数据保存在本地，适合小朋友每天自主打卡与家长复盘。
 
-适合家庭自用的本地学习打卡项目，面向小学四年级升五年级暑期场景。
+[![Demo](https://img.shields.io/badge/Demo-GitHub%20Pages-yellow?logo=github)](https://你的用户名.github.io/study-desktop/)
 
-当前版本已调整为：
-- 默认免登录
-- 单用户家庭模式
-- 内置 6 周语文 / 数学 / 英语 / 习惯培养学习骨架
-- 支持每日任务打卡、积分累计、连续打卡、成就激励
+---
 
-## 技术栈
+## 🌟 项目简介
 
-- **前端**: React 19 + React Router v7 + shadcn/ui + Tailwind CSS 3.4
-- **后端**: Hono + tRPC
-- **数据库**: SQLite（better-sqlite3 + Drizzle ORM）
-- **构建工具**: Vite 7 + esbuild
-- **测试**: Vitest
+四升五暑期学习是一款轻量级的暑期计划执行板，帮助家庭把 6 周暑期安排拆成每日任务，通过打卡、积分、连续天数和成就徽章维持学习节奏。
 
-## 这个版本有什么
+它**不是题库，也不是在线课程平台**，而是：
 
-- 首页直接展示 6 周暑期学习安排
-- 首次使用可一键生成每日任务
-- 每日任务包含：晨读、语文、数学、英语、运动、阅读整理
-- 打卡后自动累计积分
-- 可查看成就页与个人页
+- 每天打开就能看到的任务清单
+- 打卡后自动累计积分的小激励
+- 家长可以在「家长配置页」调整任务与起止时间
+- 所有数据保存在本地 SQLite，无需注册账号
 
-## 当前定位
+## 🚀 在线 Demo
 
-这不是一个完整题库系统，也不是完整教材平台。
+项目内置了一个纯静态 Demo 页面（无后端、无数据库），展示 6 周学习计划和样例数据：
 
-它更适合做：
-- 家庭暑期计划执行板
-- 每天打卡与复盘入口
-- 学习节奏维持工具
+👉 **[点击预览 Demo](https://你的用户名.github.io/study-desktop/)**
 
-## 本地启动
+> 启用方式：在 GitHub 仓库 Settings → Pages → Build and deployment 中选择 **Deploy from a branch**，分支选 `master`（或 `main`），文件夹选 `/docs`，保存后即可访问。
 
-### 1. 环境要求
+## 🖼️ 功能一览
+
+- [x] 首页 6 周暑期学习骨架，自动生成每日任务
+- [x] 每日任务打卡（晨读、语文、数学、英语、运动、阅读整理）
+- [x] 积分累计与连续打卡天数
+- [x] 成就徽章系统
+- [x] 家长配置页：调整起止日期、任务开关
+- [x] 打卡复盘页：查看历史记录
+- [x] 本地 SQLite 存储，无需网络
+- [x] Electron 桌面壳：小朋友双击即可运行
+
+## 🛠️ 技术栈
+
+| 层级 | 技术 |
+|------|------|
+| 前端 | React 19 + React Router 7 + Tailwind CSS 3.4 + shadcn/ui |
+| 状态与请求 | tRPC 11 + TanStack Query + SuperJSON |
+| 后端 | Hono 4 + Node.js |
+| 数据库 | SQLite（better-sqlite3 + Drizzle ORM）|
+| 构建 | Vite 7 + esbuild |
+| 测试 | Vitest |
+| 桌面壳 | Electron + electron-builder |
+
+## 📁 项目结构
+
+```
+.
+├── api/                 # Hono 后端与 tRPC routers
+├── contracts/           # 共享常量与类型
+├── db/                  # Drizzle schema、迁移与种子
+├── docs/                # GitHub Pages 静态 Demo
+├── electron/            # Electron 桌面壳主进程
+├── public/              # 静态资源（图标、头像、logo）
+├── src/                 # React 前端源码
+├── tools/               # 开发辅助脚本
+├── README.md            # 本文件
+└── DISTRIBUTION.md      # 桌面分发说明
+```
+
+## 🖥️ 本地开发
+
+### 环境要求
 
 - Node.js >= 20
-- 无需安装 MySQL，项目使用 SQLite
+- pnpm（推荐）或 npm
 
-### 2. 安装依赖
+### 安装依赖
 
 ```bash
 pnpm install
 ```
 
-### 3. 配置环境变量
+### 配置环境变量
 
-复制 `.env.example` 为 `.env`，至少确认：
+复制示例配置文件：
+
+```bash
+cp .env.example .env
+```
+
+默认内容已开启本地家庭模式：
 
 ```env
 LOCAL_MODE=true
 DATABASE_URL=./data/study.db
 ```
 
-默认不需要填写任何 Kimi OAuth 变量。
+无需配置任何 OAuth/Kimi 相关变量。
 
-### 4. 推送数据库结构
+### 推送数据库结构
 
 ```bash
 pnpm db:push
 ```
 
-数据库文件会生成在 `data/study.db`。
+执行后会在 `data/study.db` 生成 SQLite 数据库文件。
 
-### 5. 启动开发环境
+### 启动开发服务器
 
 ```bash
 pnpm dev
 ```
 
-打开 `http://localhost:3000`
+开发服务器会从 `3000` 开始自动寻找可用端口，打开浏览器访问控制台输出的地址即可。
 
-## 可用命令
+### 常用命令
 
 | 命令 | 说明 |
 |------|------|
-| `pnpm dev` | 启动开发环境（端口 3000） |
-| `pnpm build` | 生产构建 |
-| `pnpm start` | 生产模式启动 |
+| `pnpm dev` | 启动开发环境（自动避免端口冲突） |
+| `pnpm build` | 生产构建前端 + 后端 bundle |
+| `pnpm start` | 以生产模式运行后端服务 |
 | `pnpm check` | TypeScript 类型检查 |
 | `pnpm lint` | ESLint 检查 |
-| `pnpm format` | Prettier 格式化 |
 | `pnpm test` | 运行 Vitest 测试 |
 | `pnpm db:push` | 推送 schema 到 SQLite |
-| `pnpm db:generate` | 生成 Drizzle 迁移文件 |
-| `pnpm db:migrate` | 执行迁移 |
+| `pnpm electron:serve` | 构建后启动 Electron 未打包态 |
+| `pnpm electron:build` | 构建 Electron 分发包 |
 
-## 后续建议
+## 🪟 桌面分发
 
-如果继续完善，优先建议补这几项：
-- 家长编辑任务页
-- 每周内容可编辑
-- 错题与复盘区
-- 周测记录
-- 语数英资源链接区
+为了方便小朋友使用，项目提供了 Electron 桌面壳，可打包成 **Windows 便携版（双击即用）** 和安装包。
+
+桌面分发完全是为了「让小朋友不用安装 Node.js、不用懂命令行、双击图标就能打卡」。详细说明请见：
+
+👉 **[DISTRIBUTION.md](./DISTRIBUTION.md)**
+
+构建命令：
+
+```bash
+pnpm electron:build
+```
+
+产物位于 `release-builds-4/`：
+
+- `四升五暑期学习 0.1.0.exe` —— 便携版，双击运行
+- `四升五暑期学习 Setup 0.1.0.exe` —— Windows 安装包
+
+## 🤝 参与贡献
+
+本项目是「为爱发电」的家庭自用项目，欢迎提 Issue 或 PR 改进：
+
+- 完善家长配置功能
+- 增加周测/错题本模块
+- 优化小朋友的使用引导
+- 补充更多学科材料
+
+## 📜 License
+
+MIT License —— 自由使用、自由修改，但请保留原作者声明。
+
+---
+
+> 祝小朋友们暑假快乐，学习有节奏，成长有收获！🎉
